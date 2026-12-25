@@ -46,9 +46,10 @@ export default function Home() {
             <div className="absolute -right-10 top-16 h-52 w-52 rounded-full bg-gold/15 blur-[90px]" />
             <Image src="/images/aether-logo.webp" alt="" width={500} height={500} sizes="280px" className="absolute -left-2 top-0 z-10 h-32 w-32 opacity-70 sm:h-40 sm:w-40" />
             <div className="hero-image-mask absolute inset-0 overflow-hidden">
+              {/* Stock photo: Pexels #1552249 (Pexels License) */}
               <Image
-                src="/images/coach-joyce.webp"
-                alt="Joyce, personal trainer at Aether Gym Tagudin"
+                src="/images/hero-athlete.webp"
+                alt="Athlete performing a barbell back squat in a dark gym"
                 fill
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover object-top"
