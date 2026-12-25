@@ -26,7 +26,17 @@ export async function submitLead(formData: FormData): Promise<void> {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect("/join?error=3");
   }
-  if (!["student", "regular", "walkin", "coaching"].includes(interest)) {
+  const allowedInterests = [
+    "student",
+    "regular",
+    "walkin",
+    "coaching",
+    "coaching-duo",
+    "coaching-8",
+    "coaching-16",
+    "coaching-20",
+  ];
+  if (!allowedInterests.includes(interest)) {
     redirect("/join?error=4");
   }
 

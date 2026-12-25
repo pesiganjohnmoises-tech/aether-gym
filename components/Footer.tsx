@@ -1,45 +1,57 @@
+import Image from "next/image";
 import Link from "next/link";
-
-const fbUrl = process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "#";
+import Icon from "@/components/Icon";
+import { GYM } from "@/lib/content";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-ink-soft">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+    <footer className="relative overflow-hidden border-t border-white/8 bg-[#09090b]">
+      <div className="pointer-events-none absolute -bottom-36 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/8 blur-[100px]" />
+      <div className="site-container relative grid gap-12 py-16 md:grid-cols-[1.3fr_0.7fr_1fr] lg:gap-20">
         <div>
-          <div className="font-display text-2xl tracking-[0.08em] uppercase">
-            Aether <span className="text-gold">Gym</span>
+          <Link href="/" className="inline-flex items-center gap-4">
+            <Image src="/images/aether-logo.webp" alt="Aether Gym" width={500} height={500} sizes="84px" className="h-20 w-20 object-contain" />
+            <span className="font-display text-3xl uppercase tracking-[0.08em]">Aether <span className="text-gold">Gym</span></span>
+          </Link>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-paper/55">
+            Tagudin&apos;s strength training community. Show up, put in the work, and forge a stronger version of yourself—one rep at a time.
+          </p>
+          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-gold/70">{GYM.motto}</p>
+        </div>
+
+        <div>
+          <h2 className="footer-heading">Explore</h2>
+          <ul className="mt-5 space-y-3 text-sm">
+            <li><Link href="/rates" className="footer-link">Rates &amp; coaching</Link></li>
+            <li><Link href="/about#coaches" className="footer-link">Meet the coaches</Link></li>
+            <li><Link href="/#shakes" className="footer-link">Protein shakes</Link></li>
+            <li><Link href="/join" className="footer-link">Join the gym</Link></li>
+            {GYM.facebook !== "#" && <li><a href={GYM.facebook} className="footer-link" target="_blank" rel="noreferrer">Facebook page</a></li>}
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="footer-heading">Find your way here</h2>
+          <div className="mt-5 space-y-4 text-sm text-paper/60">
+            <a href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur" target="_blank" rel="noreferrer" className="flex gap-3 transition-colors hover:text-gold">
+              <Icon name="location" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+              <span>{GYM.address}</span>
+            </a>
+            <a href={`mailto:${GYM.email}`} className="flex items-center gap-3 transition-colors hover:text-gold">
+              <Icon name="mail" className="h-5 w-5 shrink-0 text-gold" />
+              <span className="break-all">{GYM.email}</span>
+            </a>
           </div>
-          <p className="kicker mt-2 !text-gold-dim">Tagudin · Ilocos Sur</p>
-          <p className="mt-4 max-w-xs text-sm text-paper/60">
-            Tagudin&apos;s strength training community. Forge your strength with
-            us — one rep at a time.
-          </p>
+          <div className="mt-6 flex gap-5 font-mono text-[10px] uppercase tracking-wider text-paper/40">
+            <Link href="/privacy" className="hover:text-gold">Privacy</Link>
+            <Link href="/terms" className="hover:text-gold">Terms</Link>
+          </div>
         </div>
-
-        <div>
-          <h3 className="font-heading text-sm font-semibold tracking-[0.2em] uppercase text-gold">
-            Explore
-          </h3>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="/rates" className="text-paper/70 hover:text-gold">Rates &amp; Plans</Link></li>
-            <li><Link href="/about" className="text-paper/70 hover:text-gold">About the Gym</Link></li>
-            <li><Link href="/join" className="text-paper/70 hover:text-gold">Join Now</Link></li>
-            <li><a href={fbUrl} className="text-paper/70 hover:text-gold">Facebook Page</a></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="font-heading text-sm font-semibold tracking-[0.2em] uppercase text-gold">
-            Legal
-          </h3>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="/terms" className="text-paper/70 hover:text-gold">Terms of Service</Link></li>
-            <li><Link href="/privacy" className="text-paper/70 hover:text-gold">Privacy Policy</Link></li>
-          </ul>
-          <p className="mt-6 font-mono text-xs text-paper/40">
-            © 2026 Aether Gym Tagudin
-          </p>
+      </div>
+      <div className="relative border-t border-white/8">
+        <div className="site-container flex flex-col gap-2 py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/35 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Aether Gym Tagudin</p>
+          <p>Built for every lifter</p>
         </div>
       </div>
     </footer>

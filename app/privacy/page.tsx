@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <h2 className="font-heading text-lg font-semibold tracking-wide text-gold">Your rights</h2>
         <p>
           You may ask us to update or delete your information at any time by
-          contacting us at {GYM.phone} or through our Facebook page. We keep
+          contacting us at <a href={`mailto:${GYM.email}`} className="text-gold hover:underline">{GYM.email}</a> or through our Facebook page. We keep
           inquiry records only as long as needed to serve you.
         </p>
         <h2 className="font-heading text-lg font-semibold tracking-wide text-gold">Cookies</h2>
