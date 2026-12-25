@@ -5,7 +5,7 @@ import { GYM } from "@/lib/content";
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/8 bg-[#09090b]">
+    <footer className="relative overflow-hidden border-t border-white/8 bg-ink">
       <div className="pointer-events-none absolute -bottom-36 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/8 blur-[100px]" />
       <div className="site-container relative grid gap-12 py-16 md:grid-cols-[1.3fr_0.7fr_1fr] lg:gap-20">
         <div>

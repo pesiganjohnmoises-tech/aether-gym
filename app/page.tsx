@@ -1,31 +1,89 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import Reveal from "@/components/Reveal";
-import { GYM, RATES, AMENITIES, TESTIMONIALS, COACHES, SHAKES } from "@/lib/content";
+import OpenStatus from "@/components/OpenStatus";
+import PageMotion from "@/components/PageMotion";
+import { COACHES, GYM, RATES, SHAKES, TESTIMONIALS } from "@/lib/content";
+
+function SectionHeader({
+  index,
+  label,
+  title,
+  copy,
+  action,
+}: {
+  index: string;
+  label: string;
+  title: ReactNode;
+  copy?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-reveal>
+      <div>
+        <p className="section-index">
+          <b>{index}</b> // {label}
+        </p>
+        <h2 className="mt-4 font-display text-[clamp(2.6rem,6vw,5rem)] uppercase leading-[0.92] tracking-[0.01em]">{title}</h2>
+      </div>
+      {(copy || action) && (
+        <div className="max-w-sm md:text-right">
+          {copy && <p className="text-sm leading-7 text-paper/50 md:ml-auto">{copy}</p>}
+          {action}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const steps = [
+  {
+    title: "Send an inquiry",
+    detail: "Fill out the quick form and tell us what you're after — open gym, personal coaching, or both. We'll get back to you within the day.",
+  },
+  {
+    title: "Pick your plan",
+    detail: "Student Monthly ₱800, Regular Monthly ₱850, Walk-in ₱70, or personal coaching from ₱400 per session. Pay at the front desk.",
+  },
+  {
+    title: "Start training",
+    detail: "Show up during open hours. We'll help you settle in, meet the coaches, and get your first session going.",
+  },
+];
 
 export default function Home() {
+  const homeRates = [RATES[1], RATES[2], RATES[0]];
+
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-white/8">
-        <div className="hero-grid pointer-events-none absolute inset-0 -z-10" />
-        <div className="pointer-events-none absolute -left-20 top-10 -z-10 font-display text-[24rem] leading-none text-white/[0.018] select-none">A</div>
-        <div className="site-container grid min-h-[calc(100svh-76px)] items-center gap-8 py-16 lg:grid-cols-[1.02fr_0.98fr] lg:py-10">
+      {/* Hero */}
+      <section id="home" data-parallax-scope className="relative isolate overflow-hidden border-b border-white/8">
+        <div className="arch-grid pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
+        <div className="pointer-events-none absolute -right-32 top-0 -z-10 h-[36rem] w-[36rem] rounded-full bg-gold/10 blur-[140px]" />
+        <div className="pointer-events-none absolute -left-20 top-10 -z-10 hidden select-none font-display text-[24rem] leading-none text-white/[0.02] lg:block">A</div>
+
+        <div className="site-container relative grid min-h-[calc(100svh-72px)] items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-20 lg:pt-10">
           <div className="relative z-10 max-w-2xl">
-            <p className="kicker hero-enter">Tagudin&apos;s strength training community</p>
-            <h1 className="hero-enter hero-enter-delay-1 mt-6 font-display text-[clamp(4.3rem,9.2vw,8.4rem)] uppercase leading-[0.84] tracking-[0.005em]">
-              Forge<br /><span className="block">your</span><span className="block text-gold">strength.</span>
+            <div data-hero-intro className="flex flex-wrap items-center gap-4">
+              <p className="mono-label text-gold">Est. Tagudin // Ilocos Sur</p>
+              <OpenStatus className="xl:hidden" />
+            </div>
+            <h1 data-hero-intro className="mt-6 font-display text-[clamp(4.2rem,8.8vw,8.2rem)] uppercase leading-[0.84] tracking-[0.005em]">
+              <span className="block text-paper">Forge</span>
+              <span className="block text-stroke-white">Your</span>
+              <span className="block text-gold-gradient">Strength.</span>
             </h1>
-            <p className="hero-enter hero-enter-delay-2 mt-7 max-w-lg text-lg leading-8 text-paper/60">
+            <p data-hero-intro className="mt-7 max-w-lg text-lg leading-8 text-paper/60">
               No egos. No shortcuts. Just the equipment, coaching, and community you need to become stronger than yesterday.
             </p>
-            <div className="hero-enter hero-enter-delay-2 mt-9 flex flex-wrap gap-3">
+            <div data-hero-intro className="mt-9 flex flex-wrap gap-3">
               <Link href="/join" className="btn-gold px-7! py-4!">
                 Start training <Icon name="arrow" className="h-4 w-4" />
               </Link>
-              <Link href="/rates" className="btn-ghost px-7! py-4!">Explore rates</Link>
+              <Link href="/rates" className="btn-ghost px-7! py-4!">View rates</Link>
             </div>
-            <dl className="hero-enter hero-enter-delay-3 mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
+            <dl data-hero-intro className="mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
               <div className="border-r border-white/10 pr-3">
                 <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</dt>
                 <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">₱70</dd>
@@ -41,41 +99,63 @@ export default function Home() {
             </dl>
           </div>
 
-          <div className="hero-enter hero-enter-delay-2 relative mx-auto h-[520px] w-full max-w-[620px] sm:h-[640px] lg:h-[min(720px,82vh)]">
-            <div className="absolute inset-x-8 top-8 bottom-0 border border-gold/20" />
+          <div data-hero-intro data-parallax-scope className="relative mx-auto h-[520px] w-full max-w-[600px] sm:h-[600px] lg:h-[min(680px,72vh)]">
+            <div className="absolute inset-x-6 top-6 bottom-0 border border-gold/25" />
             <div className="absolute -right-10 top-16 h-52 w-52 rounded-full bg-gold/15 blur-[90px]" />
-            <Image src="/images/aether-logo.webp" alt="" width={500} height={500} sizes="280px" className="absolute -left-2 top-0 z-10 h-32 w-32 opacity-70 sm:h-40 sm:w-40" />
-            <div className="hero-image-mask absolute inset-0 overflow-hidden">
+            <Image
+              src="/images/aether-logo.webp"
+              alt=""
+              width={500}
+              height={500}
+              sizes="160px"
+              className="absolute -left-2 top-0 z-10 h-32 w-32 opacity-75 sm:h-40 sm:w-40"
+            />
+            <div className="relative h-full overflow-hidden border border-white/10 bg-ink-soft">
               {/* Stock photo: Pexels #1552249 (Pexels License) */}
-              <Image
-                src="/images/hero-athlete.webp"
-                alt="Athlete performing a barbell back squat in a dark gym"
-                fill
-                sizes="(max-width: 1024px) 100vw, 48vw"
-                className="object-cover object-top"
-                preload
-              />
-            </div>
-            <div className="absolute right-0 bottom-8 z-10 max-w-[240px] border-l-2 border-gold bg-ink-soft/90 p-5 shadow-2xl backdrop-blur-md sm:right-4">
-              <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-gold">
-                <Icon name="bolt" className="h-4 w-4" /> Personal coaching
+              <div data-parallax="6" className="absolute inset-x-0 -top-[6%] h-[112%]">
+                <Image
+                  src="/images/hero-athlete.webp"
+                  alt="Athlete performing a barbell back squat in a dark gym"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 46vw"
+                  className="object-cover object-center"
+                  preload
+                />
               </div>
-              <p className="mt-2 font-heading text-xl font-semibold uppercase leading-tight">Your goals.<br />Your game plan.</p>
-              <Link href="/about#coaches" className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-paper/60 transition-colors hover:text-gold">
-                Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
-              </Link>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/15 to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/55 via-transparent to-transparent" />
+              <div className="absolute right-5 top-5 border border-white/15 bg-ink/55 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-paper/70 backdrop-blur">
+                Strength floor · 2714
+              </div>
+              <div className="absolute bottom-5 right-5 z-10 max-w-[250px] border-l-2 border-gold bg-ink/85 p-5 shadow-2xl backdrop-blur-md">
+                <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-gold">
+                  <Icon name="bolt" className="h-4 w-4" /> Personal coaching
+                </div>
+                <p className="mt-2 font-heading text-xl font-semibold uppercase leading-tight">Your goals.<br />Your game plan.</p>
+                <Link href="/about#coaches" className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-paper/60 transition-colors hover:text-gold">
+                  Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-5 hidden sm:block">
+          <div className="site-container flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-paper/35">
+            <span>Scroll to explore</span>
+            <span className="flex items-center gap-3"><span className="h-px w-10 bg-gold/60" />Forged in Tagudin</span>
           </div>
         </div>
       </section>
 
-      <div className="overflow-hidden border-b border-gold/20 bg-gold py-3 text-ink" aria-label={GYM.motto}>
+      {/* Ticker */}
+      <div className="overflow-hidden border-y border-gold/30 bg-gold py-3 text-ink" aria-label={GYM.motto}>
         <div className="marquee-track">
           {[0, 1].map((group) => (
             <div key={group} className="flex shrink-0 items-center" aria-hidden={group === 1}>
               {["Train hard", "Stay focused", "Be unstoppable", "Forge your strength"].map((item) => (
                 <span key={item} className="flex items-center font-display text-xl uppercase tracking-[0.08em] sm:text-2xl">
-                  <span className="px-7">{item}</span><span className="text-2xl">✦</span>
+                  <span className="px-7">{item}</span><span className="text-xl">✦</span>
                 </span>
               ))}
             </div>
@@ -83,215 +163,504 @@ export default function Home() {
         </div>
       </div>
 
-      <section className="section-pad relative overflow-hidden">
+      {/* 01 // Why Aether */}
+      <section id="why" className="section-pad relative overflow-hidden border-b border-white/8">
         <div className="site-container">
-          <Reveal>
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="kicker">Everything you need to progress</p>
-                <h2 className="section-title">Built for <span className="text-gold">every lifter.</span></h2>
-              </div>
-              <p className="max-w-sm text-base leading-7 text-paper/50 md:pb-2">From your very first session to your next personal record, there&apos;s a place for you on our training floor.</p>
-            </div>
-          </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-            {AMENITIES.map((amenity, index) => (
-              <Reveal key={amenity.title} delay={(index % 3) * 90} className="h-full">
-                <article className="group relative h-full min-h-56 overflow-hidden bg-ink-soft p-7 transition-colors duration-300 hover:bg-ink-raised sm:p-8">
-                  <span className="absolute right-5 top-3 font-display text-6xl text-white/[0.025] transition-colors group-hover:text-gold/[0.06]">0{index + 1}</span>
-                  <div className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-110">
-                    <Icon name={amenity.icon} className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-7 font-heading text-xl font-semibold uppercase tracking-[0.06em]">{amenity.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-paper/50">{amenity.desc}</p>
-                  <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-gold transition-all duration-500 group-hover:w-full" />
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+          <SectionHeader
+            index="01"
+            label="Why Aether"
+            title={<>Built for <span className="text-gold">every lifter.</span></>}
+            copy="From your very first session to your next personal record, there's a place for you on our training floor."
+          />
 
-      <section id="coaches" className="section-pad scroll-mt-20 border-y border-white/8 bg-ink-soft/60">
-        <div className="site-container">
-          <Reveal>
-            <p className="kicker">Guidance that meets you where you are</p>
-            <h2 className="section-title">Stronger together.<br /><span className="text-gold">Coached with purpose.</span></h2>
-          </Reveal>
-          <div className="mt-12 grid gap-6 lg:grid-cols-2">
-            {COACHES.map((coach, index) => (
-              <Reveal key={coach.name} delay={index * 120}>
-                <article className="group grid overflow-hidden border border-white/10 bg-ink sm:grid-cols-[0.9fr_1.1fr]">
-                  <div className="relative min-h-[390px] overflow-hidden bg-black sm:min-h-[470px]">
-                    <Image src={coach.image} alt={`${coach.name}, Aether Gym personal trainer`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 45vw, 25vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.035]" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-ink/25" />
-                    <span className="absolute left-5 top-5 border border-gold/40 bg-ink/75 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-gold backdrop-blur">Personal trainer</span>
-                  </div>
-                  <div className="flex flex-col p-7 sm:p-8">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Coach 0{index + 1}</p>
-                    <h3 className="mt-2 font-display text-5xl uppercase">{coach.name}</h3>
-                    <p className="mt-4 text-sm leading-6 text-paper/55">{coach.intro}</p>
-                    <div className="mt-6 grid grid-cols-2 gap-3">
-                      <div className="border border-white/10 p-3">
-                        <strong className="font-display text-3xl font-normal text-gold">{coach.gymYears}</strong>
-                        <span className="ml-2 text-[10px] uppercase tracking-wider text-paper/45">Years in gym</span>
-                      </div>
-                      <div className="border border-white/10 p-3">
-                        <strong className="font-display text-3xl font-normal text-gold">{coach.coachingYears}</strong>
-                        <span className="ml-2 text-[10px] uppercase tracking-wider text-paper/45">Years coaching</span>
-                      </div>
-                    </div>
-                    <ul className="mt-6 flex flex-wrap gap-2">
-                      {coach.specialties.map((specialty) => <li key={specialty} className="border border-white/10 px-2.5 py-1.5 text-[10px] uppercase tracking-wider text-paper/60">{specialty}</li>)}
-                    </ul>
-                    <Link href={`/join?plan=coaching&coach=${coach.name.toLowerCase()}`} className="mt-auto inline-flex items-center gap-2 pt-7 text-xs font-semibold uppercase tracking-[0.15em] text-gold">
-                      Train with {coach.name} <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Link>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4" data-reveal-group>
+            <article
+              data-parallax-scope
+              className="group relative min-h-[480px] overflow-hidden border border-white/10 bg-ink-soft md:col-span-2 lg:row-span-2 lg:min-h-[640px]"
+            >
+              <div data-parallax="5" className="absolute inset-x-0 -top-[5%] h-[110%]">
+                {/* Stock photo: Pexels #19801353 (Pexels License) */}
+                <Image
+                  src="/images/dumbbell-rack.webp"
+                  alt="Rows of heavy dumbbells on a rack in a dark gym"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/5" />
+              <span className="absolute left-5 top-5 border border-white/15 bg-ink/60 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-paper/70 backdrop-blur">
+                01 / Equipment
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                <p className="mono-label text-gold">Free weights &amp; racks</p>
+                <h3 className="mt-3 font-display text-4xl uppercase leading-[0.92] sm:text-5xl">Pro strength<br />equipment</h3>
+                <p className="mt-3 max-w-sm text-sm leading-6 text-paper/65">
+                  Dumbbells, barbells, plates, machines, and benches built for progressive overload — from your first rep to your next PR.
+                </p>
+              </div>
+            </article>
 
-      <section className="section-pad relative overflow-hidden">
-        <div className="pointer-events-none absolute right-0 top-0 font-display text-[15rem] leading-none text-white/[0.018]">₱</div>
-        <div className="site-container relative">
-          <Reveal>
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="kicker">Simple rates. Serious results.</p>
-                <h2 className="section-title">Pick your plan.<br /><span className="text-gold">Put in the work.</span></h2>
+            <Link
+              href="/rates#coaching-rates"
+              className="interactive-card group relative flex flex-col justify-between overflow-hidden border border-white/10 bg-ink-soft p-6 sm:p-7"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
+                  <Icon name="coach" className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">02</span>
               </div>
-              <Link href="/rates" className="btn-ghost self-start md:self-auto">View all coaching rates <Icon name="arrow" className="h-4 w-4" /></Link>
-            </div>
-          </Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {RATES.map((rate, index) => (
-              <Reveal key={rate.name} delay={index * 100} className="h-full">
-                <article className={`interactive-card card flex h-full flex-col p-7 ${rate.featured ? "border-gold/50 bg-gold/[0.035]" : ""}`}>
-                  {rate.featured && <span className="absolute right-0 top-0 bg-gold px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.15em] text-ink">Most consistent</span>}
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/50">{rate.name}</p>
-                  <div className="mt-5 flex items-end gap-3">
-                    <span className="font-display text-6xl leading-none text-gold">{rate.price}</span>
-                    <span className="pb-1 text-xs text-paper/40">{rate.unit}</span>
-                  </div>
-                  <p className="mt-5 text-sm leading-6 text-paper/50">{rate.note}</p>
-                  <ul className="mt-6 mb-8 space-y-3">
-                    {rate.features.map((feature) => <li key={feature} className="flex items-center gap-3 text-sm text-paper/70"><Icon name="check" className="h-4 w-4 text-gold" />{feature}</li>)}
-                  </ul>
-                  <Link href={`/join?plan=${rate.value}`} className={rate.featured ? "btn-gold mt-auto" : "btn-ghost mt-auto"}>Choose {rate.name}</Link>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={160}>
-            <Link href="/rates#coaching-rates" className="group mt-6 flex flex-col gap-5 border border-gold/30 bg-gradient-to-r from-gold/10 to-transparent p-6 transition-colors hover:bg-gold/[0.14] sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div className="flex items-center gap-5">
-                <div className="hidden h-14 w-14 items-center justify-center border border-gold/35 text-gold sm:flex"><Icon name="coach" className="h-7 w-7" /></div>
-                <div><p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gold">Personal coaching packages</p><h3 className="mt-1 font-heading text-2xl font-semibold uppercase">More sessions. More momentum.</h3></div>
+              <div className="mt-8">
+                <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Personal coaching</h3>
+                <p className="mt-2 text-sm leading-6 text-paper/55">1-on-1 guidance and programs shaped around your goals — from ₱400/session.</p>
+                <span className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold">
+                  Explore coaching <Icon name="arrow" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
               </div>
-              <div className="flex items-center gap-5"><span className="text-sm text-paper/60">Up to <strong className="text-gold">₱4,100 savings</strong></span><Icon name="arrow" className="h-5 w-5 text-gold transition-transform group-hover:translate-x-1" /></div>
             </Link>
-          </Reveal>
+
+            <article className="relative flex flex-col justify-between overflow-hidden border border-white/10 bg-ink-soft p-6 sm:p-7">
+              <div className="flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
+                  <Icon name="users" className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">03</span>
+              </div>
+              <div className="mt-8">
+                <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Real community</h3>
+                <p className="mt-2 text-sm leading-6 text-paper/55">A friendly, no-ego space where every lifter belongs — students, first-timers, and regulars alike.</p>
+              </div>
+            </article>
+
+            <Link
+              href="/rates"
+              className="interactive-card group relative flex flex-col justify-between overflow-hidden border border-white/10 bg-ink-soft p-6 sm:p-7 md:col-span-2"
+            >
+              <div className="flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
+                  <Icon name="wallet" className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">04</span>
+              </div>
+              <div className="mt-6">
+                <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Honest pricing</h3>
+                <p className="mt-2 max-w-md text-sm leading-6 text-paper/55">No hidden fees. No sign-up charges. Pick the plan that matches your routine.</p>
+              </div>
+              <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</p>
+                  <p className="mt-1 font-display text-2xl text-paper">₱70</p>
+                </div>
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Student / mo</p>
+                  <p className="mt-1 font-display text-2xl text-paper">₱800</p>
+                </div>
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Monthly</p>
+                  <p className="mt-1 font-display text-2xl text-gold">₱850</p>
+                </div>
+              </div>
+            </Link>
+
+            <article className="relative flex flex-col justify-between overflow-hidden border border-white/10 bg-ink-soft p-6 sm:p-7 md:col-span-1 lg:col-span-2">
+              <div className="flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
+                  <Icon name="pulse" className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">05</span>
+              </div>
+              <div className="mt-8">
+                <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Cardio &amp; conditioning</h3>
+                <p className="mt-2 max-w-md text-sm leading-6 text-paper/55">Warm up, build endurance, or finish strong with cardio and functional conditioning stations.</p>
+              </div>
+            </article>
+
+            <article className="relative flex flex-col justify-between overflow-hidden border border-white/10 bg-ink-soft p-6 sm:p-7 md:col-span-1 lg:col-span-2">
+              <div className="flex items-start justify-between">
+                <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
+                  <Icon name="machine" className="h-5 w-5" />
+                </span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">06</span>
+              </div>
+              <div className="mt-8">
+                <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Training machines</h3>
+                <p className="mt-2 max-w-md text-sm leading-6 text-paper/55">Cable and station equipment for focused, controlled training — plus cold shakes at the fuel bar.</p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
-      <section id="shakes" className="section-pad scroll-mt-20 border-y border-white/8 bg-[#0b0b0e]">
-        <div className="site-container">
-          <Reveal>
-            <div className="grid gap-6 lg:grid-cols-[1fr_0.65fr] lg:items-end">
-              <div><p className="kicker">Aether fuel station</p><h2 className="section-title">Fuel your gains.<br /><span className="text-gold">One shake at a time.</span></h2></div>
-              <p className="max-w-md text-base leading-7 text-paper/50 lg:justify-self-end">Refuel after the work is done. Five flavors, serious protein, and something for every kind of craving.</p>
+      {/* 02 // How to start */}
+      <section className="section-pad relative border-b border-white/8 bg-ink-soft/40">
+        <div className="site-container grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div data-parallax-scope className="relative">
+            <div className="relative min-h-[420px] overflow-hidden border border-white/10 bg-ink-soft lg:min-h-[560px]">
+              <div data-parallax="5" className="absolute inset-x-0 -top-[5%] h-[110%]">
+                {/* Stock photo: Pexels #11058382 (Pexels License) */}
+                <Image
+                  src="/images/plates-bw.webp"
+                  alt="Black and white photo of weight plates stacked on gym racks"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 42vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />
+              <span className="absolute left-5 top-5 border border-white/15 bg-ink/60 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-paper/70 backdrop-blur">
+                Aether floor // 2714
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                <p className="mono-label text-gold">Iron. Effort. Community.</p>
+                <p className="mt-3 font-display text-3xl uppercase leading-none sm:text-4xl">
+                  Everything you need<br /><span className="text-gold-gradient">to start strong.</span>
+                </p>
+              </div>
             </div>
-          </Reveal>
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {SHAKES.map((shake, index) => (
-              <Reveal key={shake.name} delay={(index % 5) * 70} className="h-full">
-                <article className="interactive-card group flex h-full flex-col overflow-hidden border border-white/10 bg-ink-soft">
-                  <div className="relative h-64 overflow-hidden bg-[#f8f7f3]">
-                    <Image src={shake.image} alt={`${shake.name} protein shake`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw" className="object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
-                    <span className="absolute right-3 top-3 bg-ink px-3 py-1.5 font-display text-xl text-gold shadow-lg">{shake.price}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-5">
-                    <h3 className="min-h-12 font-heading text-xl font-semibold uppercase leading-tight">{shake.name}</h3>
-                    <div className="mt-4 flex items-baseline gap-2 border-y border-gold/20 py-3"><strong className="font-display text-3xl font-normal text-gold">{shake.protein}</strong><span className="font-mono text-[9px] uppercase tracking-wider text-paper/45">Protein</span></div>
-                    <dl className="mt-4 grid grid-cols-3 gap-1 font-mono text-[8px] uppercase text-paper/40">
-                      <div><dt>Carbs</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.carbs}</dd></div>
-                      <div><dt>Fat</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.fat}</dd></div>
-                      <div><dt>Energy</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.calories}</dd></div>
-                    </dl>
-                  </div>
-                </article>
-              </Reveal>
-            ))}
           </div>
-          <Reveal>
-            <p className="mt-6 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-paper/35">Available at the gym · Nutritional values from the Aether shake menu</p>
-            <details className="poster-details mx-auto mt-6 max-w-3xl border border-white/10 bg-ink-soft">
-              <summary className="flex items-center justify-between gap-4 p-5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors hover:text-gold"><span>View the complete protein menu</span><span className="poster-chevron font-display text-2xl font-normal text-gold transition-transform">+</span></summary>
-              <div className="border-t border-white/10 bg-white p-3 sm:p-6"><Image src="/images/protein-menu-poster.webp" alt="Complete Aether Gym protein shake menu with ingredients, nutrition, and prices" width={1055} height={1491} sizes="(max-width: 768px) 100vw, 720px" className="mx-auto h-auto w-full max-w-xl" /></div>
-            </details>
-          </Reveal>
+
+          <div className="flex flex-col justify-center">
+            <p className="section-index" data-reveal><b>02</b> // How to start</p>
+            <h2 className="mt-4 font-display text-[clamp(2.6rem,5vw,4.4rem)] uppercase leading-[0.92]" data-reveal>
+              From inquiry to <span className="text-gold">first rep.</span>
+            </h2>
+            <ol className="mt-8 border-t border-white/10">
+              {steps.map((step, index) => (
+                <li key={step.title} data-reveal className="grid grid-cols-[auto_1fr] gap-5 border-b border-white/10 py-6 sm:gap-8">
+                  <span className="font-display text-4xl leading-none text-gold/80 sm:text-5xl">0{index + 1}</span>
+                  <div>
+                    <h3 className="font-heading text-lg font-semibold uppercase tracking-[0.08em] sm:text-xl">{step.title}</h3>
+                    <p className="mt-2 max-w-lg text-sm leading-7 text-paper/55">{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 flex flex-wrap items-center gap-4" data-reveal>
+              <Link href="/join" className="btn-gold px-7! py-4!">
+                Send an inquiry <Icon name="arrow" className="h-4 w-4" />
+              </Link>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/40">No pressure. No commitment.</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="section-pad">
+      {/* 03 // Rates */}
+      <section id="rates" className="section-pad relative scroll-mt-20 overflow-hidden border-b border-white/8">
+        <div className="pointer-events-none absolute right-0 top-0 select-none font-display text-[18rem] leading-none text-white/[0.02]">₱</div>
+        <div className="site-container relative">
+          <SectionHeader
+            index="03"
+            label="Rates"
+            title={<>Simple rates.<br /><span className="text-gold">Serious results.</span></>}
+            copy="Straightforward pricing with no hidden fees or sign-up charges."
+            action={
+              <Link href="/rates" className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
+                View all rates &amp; coaching <Icon name="arrow" className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+
+          <div className="mt-12 grid gap-5 md:grid-cols-3" data-reveal-group>
+            {homeRates.map((rate) => (
+              <article
+                key={rate.name}
+                className={`interactive-card relative flex h-full flex-col overflow-hidden border p-7 sm:p-8 ${
+                  rate.featured ? "border-gold/60 bg-gradient-to-b from-gold/[0.12] to-gold/[0.02]" : "border-white/10 bg-ink-soft"
+                }`}
+              >
+                {rate.featured && (
+                  <span className="absolute right-0 top-0 bg-gold px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-ink">Most popular</span>
+                )}
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/50">{rate.name}</p>
+                <div className="mt-6 flex items-end gap-3">
+                  <span className="font-display text-7xl leading-none text-gold-gradient">{rate.price}</span>
+                  <span className="pb-2 text-xs text-paper/40">{rate.unit}</span>
+                </div>
+                <p className="mt-5 text-sm leading-6 text-paper/55">{rate.note}</p>
+                <ul className="mt-6 mb-8 space-y-3 border-t border-white/10 pt-6">
+                  {rate.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-3 text-sm text-paper/70">
+                      <Icon name="check" className="h-4 w-4 shrink-0 text-gold" />{feature}
+                    </li>
+                  ))}
+                </ul>
+                <Link href={`/join?plan=${rate.value}`} className={`${rate.featured ? "btn-gold" : "btn-ghost"} mt-auto`}>
+                  Choose {rate.name} <Icon name="arrow" className="h-4 w-4" />
+                </Link>
+              </article>
+            ))}
+          </div>
+
+          <div
+            data-reveal
+            className="mt-6 flex flex-col gap-6 border border-gold/30 bg-gradient-to-r from-gold/[0.12] via-gold/[0.04] to-transparent p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between"
+          >
+            <div className="flex items-start gap-5">
+              <div className="hidden h-14 w-14 shrink-0 items-center justify-center border border-gold/35 text-gold sm:flex">
+                <Icon name="coach" className="h-7 w-7" />
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Personal coaching</p>
+                <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
+                  1-on-1 from <span className="text-gold">₱400</span>/session
+                </h3>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-paper/55">
+                  Duo sessions ₱500 · 8, 16, and 20-session packages available — save up to ₱4,100.
+                </p>
+              </div>
+            </div>
+            <Link href="/rates#coaching-rates" className="btn-gold shrink-0">
+              Explore coaching <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <p className="mt-5 font-mono text-[10px] leading-6 tracking-[0.08em] text-paper/35" data-reveal>
+            Walk-ins are welcome during open hours. Student rate requires a valid school ID. Monthly memberships start on your first day.
+          </p>
+        </div>
+      </section>
+
+      {/* 04 // Coaches */}
+      <section id="coaches" className="section-pad scroll-mt-20 border-b border-white/8 bg-ink-soft/40">
         <div className="site-container">
-          <Reveal><p className="kicker">The Aether community</p><h2 className="section-title">Good energy.<br /><span className="text-gold">Great company.</span></h2></Reveal>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {TESTIMONIALS.map((testimonial, index) => (
-              <Reveal key={testimonial.name} delay={index * 100} className="h-full">
-                <figure className="interactive-card card flex h-full flex-col p-7 sm:p-8">
-                  <span className="font-display text-6xl leading-none text-gold/40">“</span>
-                  <blockquote className="mt-2 flex-1 text-lg leading-8 text-paper/75">{testimonial.quote}</blockquote>
-                  <figcaption className="mt-7 border-t border-white/10 pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold">{testimonial.name}</figcaption>
-                </figure>
-              </Reveal>
+          <SectionHeader
+            index="04"
+            label="Coaches"
+            title={<>Train with people<br /><span className="text-gold">who care.</span></>}
+            copy="Your program should fit you — not the other way around. Marvin and Joyce bring practical experience and a supportive approach to every session."
+            action={
+              <Link href="/about#coaches" className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
+                Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+
+          <div className="mt-12 grid gap-6 lg:grid-cols-2" data-reveal-group>
+            {COACHES.map((coach, index) => (
+              <article key={coach.name} className="group flex flex-col overflow-hidden border border-white/10 bg-ink sm:flex-row">
+                <div className="relative min-h-[360px] overflow-hidden bg-black sm:min-h-[460px] sm:w-[46%] sm:shrink-0">
+                  <Image
+                    src={coach.image}
+                    alt={`${coach.name}, Aether Gym personal trainer`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 46vw, 25vw"
+                    className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-ink/30" />
+                  <span className="absolute left-4 top-4 border border-gold/40 bg-ink/75 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold backdrop-blur">
+                    Coach 0{index + 1}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Personal trainer</p>
+                  <h3 className="mt-1 font-display text-5xl uppercase leading-none">{coach.name}</h3>
+                  <p className="mt-4 text-sm leading-6 text-paper/55">{coach.intro}</p>
+                  <div className="mt-6 grid grid-cols-2 gap-3">
+                    <div className="border border-white/10 p-3">
+                      <strong className="font-display text-3xl font-normal text-gold">{coach.gymYears}</strong>
+                      <span className="ml-2 text-[10px] uppercase tracking-wider text-paper/45">Years in gym</span>
+                    </div>
+                    <div className="border border-white/10 p-3">
+                      <strong className="font-display text-3xl font-normal text-gold">{coach.coachingYears}</strong>
+                      <span className="ml-2 text-[10px] uppercase tracking-wider text-paper/45">Years coaching</span>
+                    </div>
+                  </div>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {coach.specialties.map((specialty) => (
+                      <li key={specialty} className="border border-white/10 px-2.5 py-1.5 text-[10px] uppercase tracking-wider text-paper/60">{specialty}</li>
+                    ))}
+                  </ul>
+                  <Link href={`/join?plan=coaching&coach=${coach.name.toLowerCase()}`} className="mt-auto inline-flex items-center gap-2 pt-6 text-xs font-semibold uppercase tracking-[0.15em] text-gold">
+                    Train with {coach.name} <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-20 border-y border-white/8 bg-ink-soft/70">
-        <div className="site-container grid gap-12 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch lg:py-24">
-          <Reveal>
-            <p className="kicker">Your next session starts here</p>
-            <h2 className="section-title">Come find<br /><span className="text-gold">your strength.</span></h2>
-            <div className="mt-8 space-y-5">
-              <a href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur" target="_blank" rel="noreferrer" className="group flex max-w-md gap-4">
+      {/* 05 // Fuel station */}
+      <section id="shakes" className="section-pad scroll-mt-20 border-b border-white/8 bg-ink">
+        <div className="site-container">
+          <SectionHeader
+            index="05"
+            label="Fuel station"
+            title={<>Fuel your gains.<br /><span className="text-gold">One shake at a time.</span></>}
+            copy="Refuel after the work is done. Five flavors, serious protein, and something for every kind of craving."
+          />
+
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-reveal-group>
+            {SHAKES.map((shake) => (
+              <article key={shake.name} className="interactive-card group flex h-full flex-col overflow-hidden border border-white/10 bg-ink-soft">
+                <div className="relative h-56 overflow-hidden bg-[#f6f4ef]">
+                  <Image
+                    src={shake.image}
+                    alt={`${shake.name} protein shake`}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
+                    className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute right-3 top-3 bg-ink px-3 py-1.5 font-display text-xl text-gold shadow-lg">{shake.price}</span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="min-h-12 font-heading text-lg font-semibold uppercase leading-tight">{shake.name}</h3>
+                  <div className="mt-4 flex items-baseline gap-2 border-y border-gold/20 py-3">
+                    <strong className="font-display text-3xl font-normal text-gold">{shake.protein}</strong>
+                    <span className="font-mono text-[9px] uppercase tracking-wider text-paper/45">Protein</span>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-3 gap-1 font-mono text-[8px] uppercase text-paper/40">
+                    <div><dt>Carbs</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.carbs}</dd></div>
+                    <div><dt>Fat</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.fat}</dd></div>
+                    <div><dt>Energy</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.calories}</dd></div>
+                  </dl>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div data-reveal>
+            <p className="mt-6 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-paper/35">
+              Available at the gym · Nutritional values from the Aether shake menu
+            </p>
+            <details className="poster-details mx-auto mt-6 max-w-3xl border border-white/10 bg-ink-soft">
+              <summary className="flex items-center justify-between gap-4 p-5 text-xs font-semibold uppercase tracking-[0.14em] transition-colors hover:text-gold">
+                <span>View the complete protein menu</span>
+                <span className="poster-chevron font-display text-2xl font-normal text-gold transition-transform">+</span>
+              </summary>
+              <div className="border-t border-white/10 bg-white p-3 sm:p-6">
+                <Image
+                  src="/images/protein-menu-poster.webp"
+                  alt="Complete Aether Gym protein shake menu with ingredients, nutrition, and prices"
+                  width={1055}
+                  height={1491}
+                  sizes="(max-width: 768px) 100vw, 720px"
+                  className="mx-auto h-auto w-full max-w-xl"
+                />
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      {/* 06 // Community */}
+      <section className="section-pad border-b border-white/8">
+        <div className="site-container">
+          <SectionHeader
+            index="06"
+            label="The community"
+            title={<>Good energy.<br /><span className="text-gold">Great company.</span></>}
+            copy="The best gym in town is the one that keeps you coming back. Here's what members say."
+          />
+          <div className="mt-12 grid gap-5 md:grid-cols-3" data-reveal-group>
+            {TESTIMONIALS.map((testimonial) => (
+              <figure key={testimonial.name} className="interactive-card card flex h-full flex-col p-7 sm:p-8">
+                <span className="font-display text-6xl leading-none text-gold/40">&ldquo;</span>
+                <blockquote className="mt-2 flex-1 text-lg leading-8 text-paper/75">{testimonial.quote}</blockquote>
+                <figcaption className="mt-7 border-t border-white/10 pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold">{testimonial.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 07 // Visit */}
+      <section id="contact" className="scroll-mt-20 border-b border-white/8 bg-ink-soft/40">
+        <div className="site-container grid gap-12 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch lg:py-28">
+          <div>
+            <p className="section-index" data-reveal><b>07</b> // Visit</p>
+            <h2 className="mt-4 font-display text-[clamp(2.6rem,5vw,4.6rem)] uppercase leading-[0.92]" data-reveal>
+              Come find<br /><span className="text-gold">your strength.</span>
+            </h2>
+            <div className="mt-8 space-y-5" data-reveal>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur"
+                target="_blank"
+                rel="noreferrer"
+                className="group flex max-w-md gap-4"
+              >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="location" /></span>
-                <span><span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Visit the gym</span><span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{GYM.address}</span></span>
+                <span>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Visit the gym</span>
+                  <span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{GYM.address}</span>
+                </span>
               </a>
               <a href={`mailto:${GYM.email}`} className="group flex max-w-md gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="mail" /></span>
-                <span><span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Email us</span><span className="mt-1 block break-all text-paper/75 transition-colors group-hover:text-gold">{GYM.email}</span></span>
+                <span>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Email us</span>
+                  <span className="mt-1 block break-all text-paper/75 transition-colors group-hover:text-gold">{GYM.email}</span>
+                </span>
               </a>
             </div>
-            <h3 className="mt-10 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-gold"><Icon name="clock" className="h-4 w-4" /> Training hours</h3>
+            <h3 className="mt-10 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-gold">
+              <Icon name="clock" className="h-4 w-4" /> Training hours
+            </h3>
             <ul className="mt-4 max-w-md space-y-3 text-sm">
-              {GYM.hours.map((hours) => <li key={hours.days} className="flex justify-between gap-5 border-b border-white/8 pb-3 text-paper/50"><span>{hours.days}</span><span className="text-right text-paper/80">{hours.time}</span></li>)}
+              {GYM.hours.map((hours) => (
+                <li key={hours.days} className="flex justify-between gap-5 border-b border-white/8 pb-3 text-paper/50">
+                  <span>{hours.days}</span><span className="text-right text-paper/80">{hours.time}</span>
+                </li>
+              ))}
             </ul>
-          </Reveal>
-          <Reveal delay={120} className="min-h-[380px]">
-            <div className="relative h-full min-h-[380px] overflow-hidden border border-white/10 bg-black p-2">
-              <iframe title="Map showing PB Building Lacong, Aether Gym Tagudin" src="https://www.google.com/maps?q=PB+Building+Lacong,Tagudin,Ilocos+Sur,Philippines&output=embed" className="map-frame h-full min-h-[364px] w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-              <a href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur" target="_blank" rel="noreferrer" className="absolute right-5 bottom-5 flex items-center gap-2 bg-gold px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink shadow-xl">Get directions <Icon name="external" className="h-4 w-4" /></a>
+            <div className="mt-6" data-reveal>
+              <OpenStatus />
             </div>
-          </Reveal>
+          </div>
+
+          <div data-reveal className="min-h-[380px]">
+            <div className="relative h-full min-h-[380px] overflow-hidden border border-white/10 bg-black p-2">
+              <iframe
+                title="Map showing PB Building Lacong, Aether Gym Tagudin"
+                src="https://www.google.com/maps?q=PB+Building+Lacong,Tagudin,Ilocos+Sur,Philippines&output=embed"
+                className="map-frame h-full min-h-[364px] w-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur"
+                target="_blank"
+                rel="noreferrer"
+                className="absolute right-5 bottom-5 flex items-center gap-2 bg-gold px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink shadow-xl transition-colors hover:bg-gold-light"
+              >
+                Get directions <Icon name="external" className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
+      {/* Final CTA */}
       <section className="relative overflow-hidden py-24 text-center sm:py-32">
-        <Image src="/images/aether-logo.webp" alt="" width={500} height={500} sizes="420px" className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 opacity-[0.035]" />
-        <Reveal className="site-container relative">
-          <p className="kicker">One decision. A stronger you.</p>
-          <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(3.2rem,8vw,7rem)] uppercase leading-[0.92]">Your first rep<br /><span className="text-gold">starts today.</span></h2>
-          <p className="mx-auto mt-6 max-w-lg text-lg leading-8 text-paper/55">Tell us your goal. We&apos;ll help you find the right membership or coaching plan.</p>
-          <Link href="/join" className="btn-gold mt-9 px-9! py-4!">Join Aether Gym <Icon name="arrow" className="h-4 w-4" /></Link>
-        </Reveal>
+        <div className="arch-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_50%,black,transparent)]" />
+        <Image
+          src="/images/aether-logo.webp"
+          alt=""
+          width={500}
+          height={500}
+          sizes="420px"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]"
+        />
+        <div className="site-container relative">
+          <p className="section-index justify-center" data-reveal><b>08</b> // Join</p>
+          <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(3.2rem,8vw,7rem)] uppercase leading-[0.92]" data-reveal>
+            Your first rep<br /><span className="text-gold-gradient">starts today.</span>
+          </h2>
+          <p className="mx-auto mt-6 max-w-lg text-lg leading-8 text-paper/55" data-reveal>
+            Tell us your goal. We&apos;ll help you find the right membership or coaching plan.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3" data-reveal>
+            <Link href="/join" className="btn-gold px-9! py-4!">
+              Join Aether Gym <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+            <Link href="/rates" className="btn-ghost px-9! py-4!">View rates</Link>
+          </div>
+        </div>
       </section>
+
+      <PageMotion />
     </>
   );
 }

@@ -71,7 +71,7 @@ export default function RatesPage() {
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {COACHING_PACKAGES.map((item, index) => (
               <Reveal key={item.sessions} delay={index * 100} className="h-full">
-                <article className={`interactive-card relative flex h-full flex-col overflow-hidden border p-7 sm:p-8 ${item.featured ? "border-gold bg-gradient-to-b from-gold/15 to-gold/[0.025] shadow-[0_0_50px_rgba(233,185,73,0.08)]" : "border-white/10 bg-ink"}`}>
+                <article className={`interactive-card relative flex h-full flex-col overflow-hidden border p-7 sm:p-8 ${item.featured ? "border-gold bg-gradient-to-b from-gold/15 to-gold/[0.025] shadow-[0_0_50px_rgba(189,152,84,0.12)]" : "border-white/10 bg-ink"}`}>
                   {item.featured && <span className="absolute right-0 top-0 bg-gold px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ink">★ Best value ★</span>}
                   <p className="font-display text-7xl leading-none text-gold">{item.sessions}</p>
                   <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.2em] text-paper/45">Training sessions</p>

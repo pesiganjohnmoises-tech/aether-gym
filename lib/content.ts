@@ -13,6 +13,16 @@ export const GYM = {
     { days: "Saturday", time: "6:00 AM – 8:00 PM" },
     { days: "Sunday", time: "Closed" },
   ], // TODO: confirm real hours with the gym
+  // Minutes from midnight (Asia/Manila), indexed 0 = Sunday … 6 = Saturday. Used by the live open/closed pill.
+  schedule: [
+    { open: null, close: null },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 6 * 60, close: 20 * 60 },
+  ] as { open: number | null; close: number | null }[],
 };
 
 export type Rate = {

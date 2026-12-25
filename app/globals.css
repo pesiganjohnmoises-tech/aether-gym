@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #070709;
-  --color-ink-soft: #0e0e12;
-  --color-ink-raised: #15151a;
-  --color-line: rgba(244, 241, 234, 0.11);
-  --color-gold: #e9b949;
-  --color-gold-light: #ffda78;
-  --color-gold-dim: rgba(233, 185, 73, 0.55);
-  --color-paper: #f4f1ea;
+  --color-ink: #060608;
+  --color-ink-soft: #0b0b0e;
+  --color-ink-raised: #0d0d11;
+  --color-line: rgba(236, 232, 222, 0.11);
+  --color-gold: #bd9854;
+  --color-gold-light: #d4b270;
+  --color-gold-deep: #8c6628;
+  --color-gold-dim: rgba(189, 152, 84, 0.55);
+  --color-paper: #ece8de;
 
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-heading: var(--font-oswald), system-ui, sans-serif;
@@ -20,14 +21,13 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 96px;
 }
 
 body {
   overflow-x: clip;
   background:
-    radial-gradient(circle at 85% 0%, rgba(233, 185, 73, 0.055), transparent 28rem),
+    radial-gradient(circle at 85% 0%, rgba(189, 152, 84, 0.06), transparent 28rem),
     var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-heading);
@@ -42,6 +42,54 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-gold-light);
   outline-offset: 4px;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Texture + architectural grid */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(236, 232, 222, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 232, 222, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(236, 232, 222, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(236, 232, 222, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
 
 .site-container {
@@ -74,6 +122,55 @@ body {
   background: currentColor;
 }
 
+.section-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: rgba(236, 232, 222, 0.55);
+}
+
+.section-index::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+.section-index b {
+  font-weight: 400;
+  color: var(--color-gold);
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.text-stroke-white {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(236, 232, 222, 0.42);
+}
+
+.text-stroke-gold {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(189, 152, 84, 0.62);
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #e2cb97 0%, #c39d58 48%, #97702f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .section-title {
   margin-top: 1rem;
   max-width: 52rem;
@@ -88,7 +185,7 @@ body {
 .section-copy {
   margin-top: 1.25rem;
   max-width: 38rem;
-  color: rgba(244, 241, 234, 0.6);
+  color: rgba(236, 232, 222, 0.6);
   font-size: 1.05rem;
   line-height: 1.75;
 }
@@ -126,10 +223,10 @@ body {
 }
 
 .btn-gold {
-  border: 1px solid var(--color-gold);
-  background: linear-gradient(110deg, #d99c27, var(--color-gold-light));
+  border: 1px solid rgba(212, 178, 112, 0.55);
+  background: linear-gradient(135deg, #dcc088 0%, #b68f4c 100%);
   color: #09090b;
-  box-shadow: 0 8px 30px rgba(233, 185, 73, 0.12);
+  box-shadow: 0 8px 30px rgba(189, 152, 84, 0.14);
 }
 
 .btn-gold::before {
@@ -137,19 +234,22 @@ body {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(110deg, var(--color-gold-light), #fff0bc);
+  background: linear-gradient(110deg, #e6cd99, #d4b270);
   transform: translateX(-102%);
   transition: transform 350ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .btn-ghost {
-  border: 1px solid rgba(233, 185, 73, 0.38);
-  background: rgba(233, 185, 73, 0.025);
+  border: 1px solid rgba(189, 152, 84, 0.42);
+  background: rgba(189, 152, 84, 0.035);
   color: var(--color-gold-light);
 }
 
 .nav-link {
   position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
   padding-block: 0.75rem;
   font-family: var(--font-heading);
   font-size: 0.75rem;
@@ -172,6 +272,15 @@ body {
   transition: transform 250ms ease;
 }
 
+.scroll-progress {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #8c6628 0%, #d4b270 55%, #bd9854 100%);
+}
+
 .footer-heading {
   font-family: var(--font-mono);
   font-size: 0.65rem;
@@ -181,16 +290,16 @@ body {
 }
 
 .footer-link {
-  color: rgba(244, 241, 234, 0.55);
+  color: rgba(236, 232, 222, 0.55);
   transition: color 200ms ease, padding-left 200ms ease;
 }
 
 .field {
   width: 100%;
   min-height: 3.25rem;
-  border: 1px solid rgba(244, 241, 234, 0.13);
+  border: 1px solid rgba(236, 232, 222, 0.13);
   border-radius: 0.2rem;
-  background: #0a0a0d;
+  background: #08080a;
   padding: 0.85rem 1rem;
   color: var(--color-paper);
   font-size: 0.95rem;
@@ -200,12 +309,12 @@ body {
 .field:focus {
   outline: none;
   border-color: var(--color-gold);
-  background: #0e0e11;
-  box-shadow: 0 0 0 3px rgba(233, 185, 73, 0.09);
+  background: #0d0d11;
+  box-shadow: 0 0 0 3px rgba(189, 152, 84, 0.12);
 }
 
 .field::placeholder {
-  color: rgba(244, 241, 234, 0.3);
+  color: rgba(236, 232, 222, 0.3);
 }
 
 select.field option {
@@ -214,24 +323,6 @@ select.field option {
 
 textarea.field {
   resize: vertical;
-}
-
-.hero-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, black, transparent 90%);
-}
-
-.hero-image-mask::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, var(--color-ink) 0%, transparent 34%),
-    linear-gradient(0deg, var(--color-ink) 0%, transparent 27%);
 }
 
 .hero-enter {
@@ -247,6 +338,10 @@ textarea.field {
   display: flex;
   width: max-content;
   animation: marquee 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
 .mobile-menu {
@@ -282,6 +377,13 @@ textarea.field {
   transform: rotate(45deg);
 }
 
+/* Avoid a flash before the GSAP hero intro runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .has-motion [data-hero-intro] {
+    opacity: 0;
+  }
+}
+
 @keyframes hero-enter {
   from { opacity: 0; transform: translateY(22px); }
   to { opacity: 1; transform: translateY(0); }
@@ -313,13 +415,13 @@ textarea.field {
 @media (hover: hover) {
   .interactive-card:hover {
     transform: translateY(-7px);
-    border-color: rgba(233, 185, 73, 0.38);
+    border-color: rgba(189, 152, 84, 0.42);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
   }
 
   .btn-gold:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 35px rgba(233, 185, 73, 0.23);
+    box-shadow: 0 12px 35px rgba(189, 152, 84, 0.28);
   }
 
   .btn-gold:hover::before { transform: translateX(0); }
@@ -327,7 +429,7 @@ textarea.field {
   .btn-ghost:hover {
     transform: translateY(-2px);
     border-color: var(--color-gold);
-    background: rgba(233, 185, 73, 0.09);
+    background: rgba(189, 152, 84, 0.1);
   }
 
   .nav-link:hover { color: var(--color-gold); }

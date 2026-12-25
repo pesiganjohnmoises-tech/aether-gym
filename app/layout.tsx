@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Oswald, Space_Mono } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
 const anton = Anton({
@@ -47,9 +48,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${anton.variable} ${oswald.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('has-motion');" }} />
+        <noscript>
+          <style>{"[data-hero-intro]{opacity:1!important}"}</style>
+        </noscript>
+        <div className="grain-overlay" aria-hidden="true" />
+        <SmoothScroll />
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import OpenStatus from "@/components/OpenStatus";
 
 const links = [
   { href: "/rates", label: "Rates" },
@@ -24,17 +25,21 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-white/8 bg-ink/85 backdrop-blur-xl">
-      <nav className="site-container flex h-[76px] items-center justify-between" aria-label="Main navigation">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink/80 backdrop-blur-xl">
+      <nav className="site-container flex h-[72px] items-center justify-between gap-4" aria-label="Main navigation">
         <Link href="/" className="group flex items-center gap-3" onClick={() => setOpen(false)}>
           <Image
             src="/images/aether-logo.webp"
             alt=""
             width={500}
             height={500}
-            sizes="56px"
-            className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
+            sizes="52px"
+            className="h-11 w-11 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12"
             preload
           />
           <span className="border-l border-white/15 pl-3 font-display text-lg uppercase leading-[0.9] tracking-[0.09em] sm:text-xl">
@@ -43,8 +48,8 @@ export default function Nav() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-7 lg:flex">
-          {links.map((link) => {
+        <div className="hidden items-center gap-6 lg:flex xl:gap-7">
+          {links.map((link, index) => {
             const active = link.href.startsWith(pathname) && pathname !== "/";
             return (
               <Link
@@ -52,11 +57,13 @@ export default function Nav() {
                 href={link.href}
                 className={`nav-link ${active ? "text-gold" : "text-paper/70"}`}
               >
+                <span className="font-mono text-[9px] tracking-normal text-gold/60">0{index + 1}</span>
                 {link.label}
               </Link>
             );
           })}
-          <Link href="/join" className="btn-gold ml-2 px-6! py-3!">
+          <OpenStatus className="hidden xl:inline-flex" />
+          <Link href="/join" className="btn-gold ml-1 px-5! py-3!">
             Join the gym
           </Link>
         </div>
@@ -80,6 +87,7 @@ export default function Nav() {
       {open && (
         <div id="mobile-navigation" className="mobile-menu absolute inset-x-0 top-full border-b border-gold/20 bg-ink-soft/98 px-5 py-6 shadow-2xl backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-lg flex-col">
+            <OpenStatus className="mb-4 self-start" />
             {links.map((link, index) => (
               <Link
                 key={link.href}
@@ -92,11 +100,15 @@ export default function Nav() {
               </Link>
             ))}
             <Link href="/join" className="btn-gold mt-6 w-full" onClick={() => setOpen(false)}>
-              Start your journey
+              Join the gym
             </Link>
           </div>
         </div>
       )}
+
+      <div className="absolute inset-x-0 bottom-0 h-[2px] overflow-hidden" aria-hidden="true">
+        <span data-scroll-progress className="scroll-progress" />
+      </div>
     </header>
   );
 }
