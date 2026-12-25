@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aether Gym Tagudin — Website
 
-## Getting Started
+Marketing site for Aether Gym (Tagudin, Ilocos Sur), built with Next.js 16 (App
+Router) + Tailwind CSS v4 + PostgreSQL (postgres.js). Designed to be lightweight:
+zero client-side JS on public pages, self-hosted fonts, fully static marketing
+pages.
 
-First, run the development server:
+## Pages
 
-```bash
+- `/` — home: hero, why-us, rates, testimonials, map, hours, contact
+- `/rates` — full rates (Student ₱800/mo, Regular ₱850/mo, Walk-in ₱70, coaching)
+- `/about` — story, gallery placeholders, coaching staff
+- `/join` — inquiry form → saves to the `leads` table in Postgres
+- `/privacy`, `/terms`
+- `/admin/leads` — password-protected inquiry inbox (uses `ADMIN_PASSWORD`)
+- `/sitemap.xml`, `/robots.txt` — SEO
+
+## Local development
+
+```sh
+npm install
+cp .env.example .env   # fill in DATABASE_URL etc.
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Any Postgres works (Neon free tier recommended for Vercel deploys). Apply
+migrations with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run db:migrate
+```
 
-## Learn More
+## Deploy (GitHub → Vercel)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create an empty repo `aether-gym` on GitHub, then:
+   ```sh
+   git remote add origin https://github.com/<you>/aether-gym.git
+   git push -u origin main
+   ```
+2. Vercel → Add New Project → import the repo.
+3. Add env vars in Vercel:
+   - `DATABASE_URL` — Neon connection string
+   - `ADMIN_PASSWORD` — admin inbox password
+   - `NEXT_PUBLIC_SITE_URL` — final site URL
+   - `NEXT_PUBLIC_FACEBOOK_URL` — gym's Facebook page
+4. Deploy, then run `npm run db:migrate` locally with the Neon `DATABASE_URL`
+   to create the tables.
+5. Every push to `main` auto-deploys.
