@@ -27,6 +27,7 @@ export default function Footer({ gym }: { gym: GymInfo }) {
           <ul className="mt-5 space-y-3 text-sm">
             <li><Link href="/rates" className="footer-link">Rates &amp; coaching</Link></li>
             <li><Link href="/about#coaches" className="footer-link">Meet the coaches</Link></li>
+            <li><Link href="/#faq" className="footer-link">FAQ</Link></li>
             <li><Link href="/#shakes" className="footer-link">Protein shakes</Link></li>
             <li><Link href="/join" className="footer-link">Join the gym</Link></li>
             <li><a href={gym.messenger} className="footer-link" target="_blank" rel="noreferrer">Chat on Messenger</a></li>
