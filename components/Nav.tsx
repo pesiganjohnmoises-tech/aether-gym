@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import OpenStatus from "@/components/OpenStatus";
+import type { ScheduleDay } from "@/lib/content";
 
 const links = [
   { href: "/rates", label: "Rates" },
@@ -13,7 +14,7 @@ const links = [
   { href: "/#contact", label: "Contact" },
 ];
 
-export default function Nav() {
+export default function Nav({ schedule }: { schedule: ScheduleDay[] }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
@@ -62,7 +63,7 @@ export default function Nav() {
               </Link>
             );
           })}
-          <OpenStatus className="hidden xl:inline-flex" />
+          <OpenStatus schedule={schedule} className="hidden xl:inline-flex" />
           <Link href="/join" className="btn-gold ml-1 px-5! py-3!">
             Join the gym
           </Link>
@@ -87,7 +88,7 @@ export default function Nav() {
       {open && (
         <div id="mobile-navigation" className="mobile-menu absolute inset-x-0 top-full border-b border-gold/20 bg-ink-soft/98 px-5 py-6 shadow-2xl backdrop-blur-xl lg:hidden">
           <div className="mx-auto flex max-w-lg flex-col">
-            <OpenStatus className="mb-4 self-start" />
+            <OpenStatus schedule={schedule} className="mb-4 self-start" />
             {links.map((link, index) => (
               <Link
                 key={link.href}

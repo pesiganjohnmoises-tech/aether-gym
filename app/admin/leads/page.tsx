@@ -1,49 +1,22 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import AdminShell from "@/components/admin/AdminShell";
+import { isAdminAuthenticated } from "@/lib/admin";
 import { getLeads } from "@/lib/leads";
-import { adminLogin, adminLogout, isAdminAuthenticated } from "@/lib/admin";
 
 export const metadata: Metadata = {
-  title: "Leads Admin",
+  title: "Inquiries Admin",
   robots: { index: false, follow: false },
 };
 
-// Reads cookies() — must render at request time, not prerender
+// Reads cookies() — must render at request time, not prerender.
 export const instant = false;
 
-export default async function AdminLeadsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
-  const authed = await isAdminAuthenticated();
-
-  if (!authed) {
-    return (
-      <section className="mx-auto max-w-sm px-4 py-24 sm:px-6">
-        <p className="kicker">Staff Only</p>
-        <h1 className="mt-3 font-display text-4xl uppercase">Leads Admin</h1>
-        <form action={adminLogin} className="card mt-8 space-y-4 p-6">
-          {error === "1" && (
-            <p className="text-sm text-red-300">Wrong password.</p>
-          )}
-          {error === "notset" && (
-            <p className="text-sm text-amber-300">
-              ADMIN_PASSWORD is not set on this deployment yet.
-            </p>
-          )}
-          <input
-            type="password"
-            name="password"
-            required
-            placeholder="Admin password"
-            className="field"
-          />
-          <button type="submit" className="btn-gold w-full">Log In</button>
-        </form>
-      </section>
-    );
-  }
+export default async function AdminLeadsPage() {
+  // Wait for the request before checking the session — never prerender an auth redirect.
+  await connection();
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
   let leads: Awaited<ReturnType<typeof getLeads>> = [];
   let dbError: string | null = null;
@@ -54,23 +27,9 @@ export default async function AdminLeadsPage({
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="kicker">Staff Only</p>
-          <h1 className="mt-2 font-display text-4xl uppercase">
-            Join <span className="text-gold">Inquiries</span>
-          </h1>
-        </div>
-        <form action={adminLogout}>
-          <button type="submit" className="btn-ghost py-2! px-4!">Log Out</button>
-        </form>
-      </div>
-
+    <AdminShell title={<>Join <span className="text-gold">Inquiries</span></>} active="leads">
       {dbError ? (
-        <p className="card mt-8 p-6 text-sm text-red-300">
-          Database error: {dbError}
-        </p>
+        <p className="card mt-8 p-6 text-sm text-red-300">Database error: {dbError}</p>
       ) : leads.length === 0 ? (
         <p className="card mt-8 p-6 text-sm text-paper/60">No inquiries yet.</p>
       ) : (
@@ -108,6 +67,6 @@ export default async function AdminLeadsPage({
           </table>
         </div>
       )}
-    </section>
+    </AdminShell>
   );
 }

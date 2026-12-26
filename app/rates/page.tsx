@@ -3,14 +3,19 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
-import { RATES, COACHING_SESSIONS, COACHING_PACKAGES } from "@/lib/content";
+import { getContent } from "@/lib/content-store";
 
-export const metadata: Metadata = {
-  title: "Rates & Coaching",
-  description: "Aether Gym Tagudin rates: walk-ins ₱70, student monthly ₱800, regular monthly ₱850, personal coaching from ₱400, and discounted coaching packages.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { rates, coachingSessions } = await getContent();
+  return {
+    title: "Rates & Coaching",
+    description: `Aether Gym Tagudin rates: ${rates.map((rate) => `${rate.name} ${rate.price}`).join(", ")}, personal coaching from ${coachingSessions[0]?.price ?? ""}.`,
+  };
+}
 
-export default function RatesPage() {
+export default async function RatesPage() {
+  const { rates, coachingSessions, coachingPackages } = await getContent();
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-white/8 py-20 sm:py-28">
@@ -27,7 +32,7 @@ export default function RatesPage() {
         <div className="site-container">
           <Reveal><p className="kicker">Open gym membership</p><h2 className="section-title">Simple plans.<br /><span className="text-gold">Full access.</span></h2></Reveal>
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {RATES.map((rate, index) => (
+            {rates.map((rate, index) => (
               <Reveal key={rate.name} delay={index * 100} className="h-full">
                 <article className={`interactive-card card relative flex h-full flex-col overflow-hidden p-7 sm:p-9 ${rate.featured ? "border-gold/50 bg-gold/[0.04]" : ""}`}>
                   {rate.featured && <div className="absolute right-0 top-0 bg-gold px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ink">Best for consistency</div>}
@@ -57,7 +62,7 @@ export default function RatesPage() {
           </Reveal>
 
           <div className="mt-12 grid gap-5 md:grid-cols-2">
-            {COACHING_SESSIONS.map((session, index) => (
+            {coachingSessions.map((session, index) => (
               <Reveal key={session.name} delay={index * 100}>
                 <article className="interactive-card card flex h-full flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                   <div><p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">{session.name}</p><div className="mt-3 flex items-end gap-3"><span className="font-display text-6xl leading-none">{session.price}</span><span className="pb-1 text-xs text-paper/45">{session.unit}</span></div><p className="mt-4 max-w-sm text-sm leading-6 text-paper/50">{session.note}</p></div>
@@ -69,7 +74,7 @@ export default function RatesPage() {
 
           <Reveal><div className="mt-16 flex items-center gap-5"><h3 className="shrink-0 font-display text-3xl uppercase sm:text-4xl">Coaching <span className="text-gold">packages</span></h3><div className="h-px flex-1 bg-gradient-to-r from-gold/40 to-transparent" /></div></Reveal>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {COACHING_PACKAGES.map((item, index) => (
+            {coachingPackages.map((item, index) => (
               <Reveal key={item.sessions} delay={index * 100} className="h-full">
                 <article className={`interactive-card relative flex h-full flex-col overflow-hidden border p-7 sm:p-8 ${item.featured ? "border-gold bg-gradient-to-b from-gold/15 to-gold/[0.025] shadow-[0_0_50px_rgba(189,152,84,0.12)]" : "border-white/10 bg-ink"}`}>
                   {item.featured && <span className="absolute right-0 top-0 bg-gold px-4 py-2 font-mono text-[9px] font-bold uppercase tracking-[0.15em] text-ink">★ Best value ★</span>}
@@ -101,7 +106,7 @@ export default function RatesPage() {
             <div className="mt-10 space-y-4">
               <details className="poster-details card overflow-hidden">
                 <summary className="flex items-center justify-between gap-4 p-6 font-heading text-lg font-semibold uppercase tracking-wide transition-colors hover:text-gold"><span>Membership rate poster</span><span className="poster-chevron font-display text-3xl font-normal text-gold transition-transform">+</span></summary>
-                <div className="border-t border-white/10 bg-black p-4 sm:p-8"><Image src="/images/membership-rates-poster.webp" alt="Aether Gym rates: daily ₱70, student monthly ₱800, monthly ₱850" width={1054} height={1492} sizes="(max-width: 896px) 100vw, 800px" className="mx-auto h-auto w-full max-w-2xl" /></div>
+                <div className="border-t border-white/10 bg-black p-4 sm:p-8"><Image src="/images/membership-rates-poster.webp" alt="Aether Gym open gym membership rate poster" width={1054} height={1492} sizes="(max-width: 896px) 100vw, 800px" className="mx-auto h-auto w-full max-w-2xl" /></div>
               </details>
               <details className="poster-details card overflow-hidden">
                 <summary className="flex items-center justify-between gap-4 p-6 font-heading text-lg font-semibold uppercase tracking-wide transition-colors hover:text-gold"><span>Coaching rate poster</span><span className="poster-chevron font-display text-3xl font-normal text-gold transition-transform">+</span></summary>

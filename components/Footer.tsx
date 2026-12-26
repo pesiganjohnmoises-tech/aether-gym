@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { GYM } from "@/lib/content";
+import type { GymInfo } from "@/lib/content";
 
-export default function Footer() {
+export default function Footer({ gym }: { gym: GymInfo }) {
   return (
     <footer className="relative overflow-hidden border-t border-white/8 bg-ink">
       <div className="pointer-events-none absolute -bottom-36 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/8 blur-[100px]" />
@@ -16,7 +16,7 @@ export default function Footer() {
           <p className="mt-5 max-w-sm text-sm leading-7 text-paper/55">
             Tagudin&apos;s strength training community. Show up, put in the work, and forge a stronger version of yourself—one rep at a time.
           </p>
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-gold/70">{GYM.motto}</p>
+          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-gold/70">{gym.motto}</p>
         </div>
 
         <div>
@@ -26,8 +26,8 @@ export default function Footer() {
             <li><Link href="/about#coaches" className="footer-link">Meet the coaches</Link></li>
             <li><Link href="/#shakes" className="footer-link">Protein shakes</Link></li>
             <li><Link href="/join" className="footer-link">Join the gym</Link></li>
-            <li><a href={GYM.messenger} className="footer-link" target="_blank" rel="noreferrer">Chat on Messenger</a></li>
-            <li><a href={GYM.facebook} className="footer-link" target="_blank" rel="noreferrer">Facebook page</a></li>
+            <li><a href={gym.messenger} className="footer-link" target="_blank" rel="noreferrer">Chat on Messenger</a></li>
+            <li><a href={gym.facebook} className="footer-link" target="_blank" rel="noreferrer">Facebook page</a></li>
           </ul>
         </div>
 
@@ -36,11 +36,11 @@ export default function Footer() {
           <div className="mt-5 space-y-4 text-sm text-paper/60">
             <a href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur" target="_blank" rel="noreferrer" className="flex gap-3 transition-colors hover:text-gold">
               <Icon name="location" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-              <span>{GYM.address}</span>
+              <span>{gym.address}</span>
             </a>
-            <a href={`mailto:${GYM.email}`} className="flex items-center gap-3 transition-colors hover:text-gold">
+            <a href={`mailto:${gym.email}`} className="flex items-center gap-3 transition-colors hover:text-gold">
               <Icon name="mail" className="h-5 w-5 shrink-0 text-gold" />
-              <span className="break-all">{GYM.email}</span>
+              <span className="break-all">{gym.email}</span>
             </a>
           </div>
           <div className="mt-6 flex gap-5 font-mono text-[10px] uppercase tracking-wider text-paper/40">

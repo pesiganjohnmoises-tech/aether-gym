@@ -4,7 +4,8 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import OpenStatus from "@/components/OpenStatus";
 import PageMotion from "@/components/PageMotion";
-import { COACHES, GYM, RATES, SHAKES, TESTIMONIALS } from "@/lib/content";
+import { hoursFor } from "@/lib/content";
+import { getContent } from "@/lib/content-store";
 
 function SectionHeader({
   index,
@@ -37,23 +38,36 @@ function SectionHeader({
   );
 }
 
-const steps = [
-  {
-    title: "Send an inquiry",
-    detail: "Fill out the quick form and tell us what you're after — open gym, personal coaching, or both. We'll get back to you within the day.",
-  },
-  {
-    title: "Pick your plan",
-    detail: "Student Monthly ₱800, Regular Monthly ₱850, Walk-in ₱70, or personal coaching from ₱400 per session. Pay at the front desk.",
-  },
-  {
-    title: "Start training",
-    detail: "Show up during open hours. We'll help you settle in, meet the coaches, and get your first session going.",
-  },
-];
+export default async function Home() {
+  const { gym, rates, coachingSessions, coachingPackages, coaches, shakes, testimonials } = await getContent();
+  const [walkIn, student, regular] = rates;
+  const homeRates = [student, regular, walkIn];
+  const trainingHours = hoursFor(gym.schedule);
+  const coachingFrom = coachingSessions[0].price;
+  const duoSession = coachingSessions[1];
+  const packageSavings = Math.max(
+    0,
+    ...coachingPackages.map((item) => Number(item.savings.replace(/[^\d.]/g, "")) || 0),
+  );
+  const planList = rates.map((rate) => `${rate.name} ${rate.price}`).join(", ");
+  const mapQuery = encodeURIComponent(`${gym.address}, Philippines`);
+  const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+  const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
 
-export default function Home() {
-  const homeRates = [RATES[1], RATES[2], RATES[0]];
+  const steps = [
+    {
+      title: "Send an inquiry",
+      detail: "Fill out the quick form and tell us what you're after — open gym, personal coaching, or both. We'll get back to you within the day.",
+    },
+    {
+      title: "Pick your plan",
+      detail: `${planList}, or personal coaching from ${coachingFrom} per session. Pay at the front desk.`,
+    },
+    {
+      title: "Start training",
+      detail: "Show up during open hours. We'll help you settle in, meet the coaches, and get your first session going.",
+    },
+  ];
 
   return (
     <>
@@ -67,7 +81,7 @@ export default function Home() {
           <div className="relative z-10 max-w-2xl">
             <div data-hero-intro className="flex flex-wrap items-center gap-4">
               <p className="mono-label text-gold">Est. Tagudin // Ilocos Sur</p>
-              <OpenStatus className="xl:hidden" />
+              <OpenStatus schedule={gym.schedule} className="xl:hidden" />
             </div>
             <h1 data-hero-intro className="mt-6 font-display text-[clamp(4.2rem,8.8vw,8.2rem)] uppercase leading-[0.84] tracking-[0.005em]">
               <span className="block text-paper">Forge</span>
@@ -86,15 +100,15 @@ export default function Home() {
             <dl data-hero-intro className="mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
               <div className="border-r border-white/10 pr-3">
                 <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</dt>
-                <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">₱70</dd>
+                <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{walkIn.price}</dd>
               </div>
               <div className="border-r border-white/10 px-3 sm:px-6">
                 <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Student / mo</dt>
-                <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">₱800</dd>
+                <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{student.price}</dd>
               </div>
               <div className="pl-3 sm:pl-6">
                 <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Monthly</dt>
-                <dd className="mt-1 font-display text-2xl text-gold sm:text-3xl">₱850</dd>
+                <dd className="mt-1 font-display text-2xl text-gold sm:text-3xl">{regular.price}</dd>
               </div>
             </dl>
           </div>
@@ -149,7 +163,7 @@ export default function Home() {
       </section>
 
       {/* Ticker */}
-      <div className="overflow-hidden border-y border-gold/30 bg-gold py-3 text-ink" aria-label={GYM.motto}>
+      <div className="overflow-hidden border-y border-gold/30 bg-gold py-3 text-ink" aria-label={gym.motto}>
         <div className="marquee-track">
           {[0, 1].map((group) => (
             <div key={group} className="flex shrink-0 items-center" aria-hidden={group === 1}>
@@ -213,7 +227,7 @@ export default function Home() {
               </div>
               <div className="mt-8">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Personal coaching</h3>
-                <p className="mt-2 text-sm leading-6 text-paper/55">1-on-1 guidance and programs shaped around your goals — from ₱400/session.</p>
+                <p className="mt-2 text-sm leading-6 text-paper/55">1-on-1 guidance and programs shaped around your goals — from {coachingFrom}/session.</p>
                 <span className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-gold">
                   Explore coaching <Icon name="arrow" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </span>
@@ -250,15 +264,15 @@ export default function Home() {
               <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
                 <div>
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</p>
-                  <p className="mt-1 font-display text-2xl text-paper">₱70</p>
+                  <p className="mt-1 font-display text-2xl text-paper">{walkIn.price}</p>
                 </div>
                 <div>
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Student / mo</p>
-                  <p className="mt-1 font-display text-2xl text-paper">₱800</p>
+                  <p className="mt-1 font-display text-2xl text-paper">{student.price}</p>
                 </div>
                 <div>
                   <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Monthly</p>
-                  <p className="mt-1 font-display text-2xl text-gold">₱850</p>
+                  <p className="mt-1 font-display text-2xl text-gold">{regular.price}</p>
                 </div>
               </div>
             </Link>
@@ -404,10 +418,11 @@ export default function Home() {
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Personal coaching</p>
                 <h3 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">
-                  1-on-1 from <span className="text-gold">₱400</span>/session
+                  1-on-1 from <span className="text-gold">{coachingFrom}</span>/session
                 </h3>
                 <p className="mt-2 max-w-xl text-sm leading-6 text-paper/55">
-                  Duo sessions ₱500 · 8, 16, and 20-session packages available — save up to ₱4,100.
+                  Duo sessions {duoSession.price} · {coachingPackages.map((item) => item.sessions).join(", ")}-session packages available
+                  {packageSavings > 0 ? ` — save up to ₱${packageSavings.toLocaleString("en-US")}` : ""}.
                 </p>
               </div>
             </div>
@@ -438,7 +453,7 @@ export default function Home() {
           />
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2" data-reveal-group>
-            {COACHES.map((coach, index) => (
+            {coaches.map((coach, index) => (
               <article key={coach.name} className="group flex flex-col overflow-hidden border border-white/10 bg-ink sm:flex-row">
                 <div className="relative min-h-[360px] overflow-hidden bg-black sm:min-h-[460px] sm:w-[46%] sm:shrink-0">
                   <Image
@@ -450,7 +465,7 @@ export default function Home() {
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-ink/30" />
                   <span className="absolute left-4 top-4 border border-gold/40 bg-ink/75 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold backdrop-blur">
-                    Coach 0{index + 1}
+                    Coach {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-7">
@@ -493,7 +508,7 @@ export default function Home() {
           />
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5" data-reveal-group>
-            {SHAKES.map((shake) => (
+            {shakes.map((shake) => (
               <article key={shake.name} className="interactive-card group flex h-full flex-col overflow-hidden border border-white/10 bg-ink-soft">
                 <div className="relative h-56 overflow-hidden bg-[#f6f4ef]">
                   <Image
@@ -555,8 +570,8 @@ export default function Home() {
             copy="The best gym in town is the one that keeps you coming back. Here's what members say."
           />
           <div className="mt-12 grid gap-5 md:grid-cols-3" data-reveal-group>
-            {TESTIMONIALS.map((testimonial) => (
-              <figure key={testimonial.name} className="interactive-card card flex h-full flex-col p-7 sm:p-8">
+            {testimonials.map((testimonial) => (
+              <figure key={`${testimonial.name}-${testimonial.quote}`} className="interactive-card card flex h-full flex-col p-7 sm:p-8">
                 <span className="font-display text-6xl leading-none text-gold/40">&ldquo;</span>
                 <blockquote className="mt-2 flex-1 text-lg leading-8 text-paper/75">{testimonial.quote}</blockquote>
                 <figcaption className="mt-7 border-t border-white/10 pt-5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold">{testimonial.name}</figcaption>
@@ -576,7 +591,7 @@ export default function Home() {
             </h2>
             <div className="mt-8 space-y-5" data-reveal>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur"
+                href={mapLink}
                 target="_blank"
                 rel="noreferrer"
                 className="group flex max-w-md gap-4"
@@ -584,19 +599,19 @@ export default function Home() {
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="location" /></span>
                 <span>
                   <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Visit the gym</span>
-                  <span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{GYM.address}</span>
+                  <span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{gym.address}</span>
                 </span>
               </a>
-              <a href={`mailto:${GYM.email}`} className="group flex max-w-md gap-4">
+              <a href={`mailto:${gym.email}`} className="group flex max-w-md gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="mail" /></span>
                 <span>
                   <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Email us</span>
-                  <span className="mt-1 block break-all text-paper/75 transition-colors group-hover:text-gold">{GYM.email}</span>
+                  <span className="mt-1 block break-all text-paper/75 transition-colors group-hover:text-gold">{gym.email}</span>
                 </span>
               </a>
             </div>
             <div className="mt-8" data-reveal>
-              <a href={GYM.messenger} target="_blank" rel="noreferrer" className="btn-gold px-7! py-4!">
+              <a href={gym.messenger} target="_blank" rel="noreferrer" className="btn-gold px-7! py-4!">
                 <Icon name="messenger" className="h-4 w-4" /> Message us on Messenger
               </a>
             </div>
@@ -604,28 +619,28 @@ export default function Home() {
               <Icon name="clock" className="h-4 w-4" /> Training hours
             </h3>
             <ul className="mt-4 max-w-md space-y-3 text-sm">
-              {GYM.hours.map((hours) => (
-                <li key={hours.days} className="flex justify-between gap-5 border-b border-white/8 pb-3 text-paper/50">
-                  <span>{hours.days}</span><span className="text-right text-paper/80">{hours.time}</span>
+              {trainingHours.map((row) => (
+                <li key={row.days} className="flex justify-between gap-5 border-b border-white/8 pb-3 text-paper/50">
+                  <span>{row.days}</span><span className="text-right text-paper/80">{row.time}</span>
                 </li>
               ))}
             </ul>
             <div className="mt-6" data-reveal>
-              <OpenStatus />
+              <OpenStatus schedule={gym.schedule} />
             </div>
           </div>
 
           <div data-reveal className="min-h-[380px]">
             <div className="relative h-full min-h-[380px] overflow-hidden border border-white/10 bg-black p-2">
               <iframe
-                title="Map showing PB Building Lacong, Aether Gym Tagudin"
-                src="https://www.google.com/maps?q=PB+Building+Lacong,Tagudin,Ilocos+Sur,Philippines&output=embed"
+                title="Map showing Aether Gym Tagudin"
+                src={mapEmbed}
                 className="map-frame h-full min-h-[364px] w-full"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
               <a
-                href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur"
+                href={mapLink}
                 target="_blank"
                 rel="noreferrer"
                 className="absolute right-5 bottom-5 flex items-center gap-2 bg-gold px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink shadow-xl transition-colors hover:bg-gold-light"

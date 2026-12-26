@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
-import { COACHES, GYM } from "@/lib/content";
+import { getContent } from "@/lib/content-store";
 
 export const metadata: Metadata = {
   title: "About & Coaches",
@@ -17,7 +17,15 @@ const values = [
   { icon: "users", title: "Supportive environment", text: "A friendly, motivating space where you can train with confidence." },
 ];
 
-export default function AboutPage() {
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+export default async function AboutPage() {
+  const { coaches, gym } = await getContent();
+
   return (
     <>
       <section className="relative overflow-hidden border-b border-white/8 py-20 sm:py-28">
@@ -67,12 +75,12 @@ export default function AboutPage() {
           <Reveal>
             <p className="kicker">Meet your personal trainers</p>
             <h2 className="section-title">Experience you can trust.<br /><span className="text-gold">Support you can feel.</span></h2>
-            <p className="section-copy">Your program should fit you—not the other way around. Marvin and Joyce bring practical experience, focused specialties, and a supportive approach to every session.</p>
+            <p className="section-copy">{joinNames(coaches.map((coach) => coach.name))} bring practical experience, focused specialties, and a supportive approach to every session.</p>
           </Reveal>
 
           <div className="mt-14 space-y-8">
-            {COACHES.map((coach, index) => (
-              <Reveal key={coach.name}>
+            {coaches.map((coach, index) => (
+              <Reveal key={`${coach.name}-${index}`}>
                 <article className={`group grid overflow-hidden border border-white/10 bg-ink-soft lg:grid-cols-2 ${index % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
                   <div className="relative min-h-[520px] overflow-hidden bg-black sm:min-h-[620px]">
                     <Image src={coach.image} alt={`${coach.name}, personal trainer at Aether Gym Tagudin`} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.025]" />
@@ -80,7 +88,7 @@ export default function AboutPage() {
                     <div className="absolute left-6 top-6 border border-gold/35 bg-ink/70 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] text-gold backdrop-blur">Aether personal trainer</div>
                   </div>
                   <div className="flex flex-col justify-center p-7 sm:p-12">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Coach 0{index + 1}</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">Coach {String(index + 1).padStart(2, "0")}</p>
                     <h3 className="mt-3 font-display text-6xl uppercase sm:text-7xl">{coach.name}</h3>
                     <p className="mt-5 max-w-md text-lg leading-8 text-paper/55">{coach.intro}</p>
                     <div className="mt-8 grid max-w-md grid-cols-2 gap-4">
@@ -104,7 +112,7 @@ export default function AboutPage() {
 
       <section className="border-t border-white/8 bg-gold text-ink">
         <div className="site-container flex flex-col gap-8 py-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
-          <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">Ready when you are</p><h2 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Let&apos;s build your game plan.</h2><p className="mt-4 max-w-xl text-ink/70">Send an inquiry and our team will help you choose the right way to start at {GYM.location}.</p></div>
+          <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">Ready when you are</p><h2 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Let&apos;s build your game plan.</h2><p className="mt-4 max-w-xl text-ink/70">Send an inquiry and our team will help you choose the right way to start at {gym.location}.</p></div>
           <Link href="/join" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-3 border border-ink bg-ink px-8 py-4 text-sm font-semibold uppercase tracking-[0.14em] text-gold transition-transform hover:-translate-y-1">Get started <Icon name="arrow" /></Link>
         </div>
       </section>

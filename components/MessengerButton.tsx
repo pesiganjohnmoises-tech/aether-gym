@@ -2,19 +2,18 @@
 
 import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
-import { GYM } from "@/lib/content";
 
 /**
  * Floating "Message us" pill fixed to the bottom-right on every public page.
- * Hidden on /admin so it doesn't sit over the leads inbox.
+ * Hidden on /admin so it doesn't sit over the management panel.
  */
-export default function MessengerButton() {
+export default function MessengerButton({ href }: { href: string }) {
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
 
   return (
     <a
-      href={GYM.messenger}
+      href={href}
       target="_blank"
       rel="noreferrer"
       aria-label="Message us on Messenger (opens in a new tab)"

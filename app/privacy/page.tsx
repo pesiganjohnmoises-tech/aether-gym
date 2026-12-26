@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { GYM } from "@/lib/content";
+import { getContent } from "@/lib/content-store";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Aether Gym Tagudin collects, uses, and protects your personal information.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { gym } = await getContent();
+
   return (
     <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
       <p className="kicker">Legal</p>
@@ -30,7 +32,7 @@ export default function PrivacyPage() {
         <h2 className="font-heading text-lg font-semibold tracking-wide text-gold">Your rights</h2>
         <p>
           You may ask us to update or delete your information at any time by
-          contacting us at <a href={`mailto:${GYM.email}`} className="text-gold hover:underline">{GYM.email}</a> or through our Facebook page. We keep
+          contacting us at <a href={`mailto:${gym.email}`} className="text-gold hover:underline">{gym.email}</a> or through our Facebook page. We keep
           inquiry records only as long as needed to serve you.
         </p>
         <h2 className="font-heading text-lg font-semibold tracking-wide text-gold">Cookies</h2>

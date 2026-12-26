@@ -1,0 +1,6 @@
+-- Aether Gym — editable site content (one row per section, JSONB)
+CREATE TABLE IF NOT EXISTS site_content (
+  section     TEXT PRIMARY KEY,
+  data        JSONB NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

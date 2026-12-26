@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GYM } from "@/lib/content";
+import type { ScheduleDay } from "@/lib/content";
 
 type Status = { open: boolean; label: string };
 
@@ -15,7 +15,9 @@ function formatMinutes(total: number) {
   return minutes ? `${hour12}:${String(minutes).padStart(2, "0")} ${suffix}` : `${hour12} ${suffix}`;
 }
 
-function getStatus(now = new Date()): Status {
+const CLOSED: ScheduleDay = { open: null, close: null };
+
+function getStatus(schedule: ScheduleDay[], now = new Date()): Status {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Manila",
     weekday: "short",
@@ -27,7 +29,7 @@ function getStatus(now = new Date()): Status {
 
   const day = Math.max(0, DAY_NAMES.indexOf(part("weekday")));
   const minutes = Number(part("hour")) * 60 + Number(part("minute"));
-  const today = GYM.schedule[day];
+  const today = schedule[day] ?? CLOSED;
 
   if (today.open !== null && today.close !== null && minutes >= today.open && minutes < today.close) {
     return { open: true, label: `Open now · until ${formatMinutes(today.close)}` };
@@ -37,25 +39,31 @@ function getStatus(now = new Date()): Status {
   const startsToday = today.open !== null && minutes < today.open;
   for (let offset = 0; offset < 7; offset += 1) {
     const index = (day + offset) % 7;
-    const schedule = GYM.schedule[index];
-    if (schedule.open === null) continue;
+    const daySchedule = schedule[index] ?? CLOSED;
+    if (daySchedule.open === null || daySchedule.close === null) continue;
     if (offset === 0 && !startsToday) continue;
     const dayLabel = offset === 0 ? "" : `${DAY_NAMES[index]} `;
-    return { open: false, label: `Closed · opens ${dayLabel}${formatMinutes(schedule.open)}` };
+    return { open: false, label: `Closed · opens ${dayLabel}${formatMinutes(daySchedule.open)}` };
   }
 
   return { open: false, label: "Closed" };
 }
 
-export default function OpenStatus({ className = "" }: { className?: string }) {
+export default function OpenStatus({
+  schedule,
+  className = "",
+}: {
+  schedule: ScheduleDay[];
+  className?: string;
+}) {
   const [status, setStatus] = useState<Status | null>(null);
 
   useEffect(() => {
-    const update = () => setStatus(getStatus());
+    const update = () => setStatus(getStatus(schedule));
     update();
     const timer = window.setInterval(update, 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [schedule]);
 
   return (
     <span

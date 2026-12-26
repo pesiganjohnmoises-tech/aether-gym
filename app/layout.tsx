@@ -4,6 +4,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MessengerButton from "@/components/MessengerButton";
 import SmoothScroll from "@/components/SmoothScroll";
+import { getContent } from "@/lib/content-store";
 import "./globals.css";
 
 const anton = Anton({
@@ -26,41 +27,51 @@ const spaceMono = Space_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Aether Gym Tagudin — Forge Your Strength",
-    template: "%s — Aether Gym Tagudin",
-  },
-  description:
-    "Aether Gym is Tagudin, Ilocos Sur's strength training community. Monthly student and regular memberships, walk-ins, and personal coaching. Forge your strength with us.",
-  openGraph: {
-    type: "website",
-    siteName: "Aether Gym Tagudin",
-    title: "Aether Gym Tagudin — Forge Your Strength",
-    description:
-      "Tagudin's strength training community. Student ₱800/mo, Regular ₱850/mo, walk-ins ₱70, personal coaching.",
-    url: siteUrl,
-    locale: "en_PH",
-    images: [
-      {
-        url: "/images/og-cover.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Aether Gym Tagudin — rates, location, coaches, and equipment",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Aether Gym Tagudin — Forge Your Strength",
-    description:
-      "Tagudin's strength training community. Student ₱800/mo, Regular ₱850/mo, walk-ins ₱70, personal coaching.",
-    images: ["/images/og-cover.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { gym, rates, coachingSessions } = await getContent();
+  const city = gym.location.split(",")[0].trim();
+  const brand = `${gym.name} ${city}`;
+  const title = `${brand} — ${gym.tagline}`;
+  const plans = rates.map((rate) => `${rate.name} ${rate.price}`).join(", ");
+  const coachingFrom = coachingSessions[0]?.price ?? "";
+  const description = `${gym.name} is ${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}. Forge your strength with us.`;
+  const shortDescription = `${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}.`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: `%s — ${brand}`,
+    },
+    description,
+    openGraph: {
+      type: "website",
+      siteName: brand,
+      title,
+      description: shortDescription,
+      url: siteUrl,
+      locale: "en_PH",
+      images: [
+        {
+          url: "/images/og-cover.jpg",
+          width: 1200,
+          height: 630,
+          alt: `${brand} — rates, location, coaches, and equipment`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: shortDescription,
+      images: ["/images/og-cover.jpg"],
+    },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { gym } = await getContent();
+
   return (
     <html
       lang="en"
@@ -74,10 +85,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <div className="grain-overlay" aria-hidden="true" />
         <SmoothScroll />
-        <Nav />
+        <Nav schedule={gym.schedule} />
         <main className="flex-1">{children}</main>
-        <Footer />
-        <MessengerButton />
+        <Footer gym={gym} />
+        <MessengerButton href={gym.messenger} />
       </body>
     </html>
   );

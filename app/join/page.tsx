@@ -3,7 +3,7 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import { submitLead } from "@/lib/actions";
-import { GYM } from "@/lib/content";
+import { getContent } from "@/lib/content-store";
 
 export const metadata: Metadata = {
   title: "Join Now",
@@ -12,34 +12,42 @@ export const metadata: Metadata = {
 
 export const instant = false;
 
-const errorMessages: Record<string, string> = {
-  "1": "Please enter your full name.",
-  "2": "Please enter a valid contact number.",
-  "3": "Please enter a valid email address.",
-  "4": "Please choose what you're interested in.",
-  "5": `Something went wrong on our end. Please email us at ${GYM.email}.`,
-};
-
-const interests = [
-  { value: "walkin", label: "Walk-in — ₱70/session" },
-  { value: "student", label: "Student Monthly — ₱800/mo" },
-  { value: "regular", label: "Regular Monthly — ₱850/mo" },
-  { value: "coaching", label: "1-on-1 Personal Coaching — ₱400/session" },
-  { value: "coaching-duo", label: "Duo Coaching — ₱500/session" },
-  { value: "coaching-8", label: "8 Coaching Sessions — ₱3,000" },
-  { value: "coaching-16", label: "16 Coaching Sessions — ₱3,500" },
-  { value: "coaching-20", label: "20 Coaching Sessions — ₱3,900" },
-];
-
 export default async function JoinPage({
   searchParams,
 }: {
   searchParams: Promise<{ submitted?: string; error?: string; plan?: string; coach?: string }>;
 }) {
   const { submitted, error, plan, coach } = await searchParams;
-  const selectedPlan = interests.some((item) => item.value === plan) ? plan : "";
-  const coachName = coach === "marvin" ? "Marvin" : coach === "joyce" ? "Joyce" : "";
-  const initialMessage = coachName ? `Hi! I'm interested in training with Coach ${coachName}. ` : "";
+  const { gym, rates, coachingSessions, coachingPackages, coaches } = await getContent();
+
+  const openGymInterests = rates.map((rate) => ({
+    value: rate.value,
+    label: `${rate.name} — ${rate.price} ${rate.unit}`,
+  }));
+  const coachingInterests = [
+    ...coachingSessions.map((session) => ({
+      value: session.value,
+      label: session.unit.startsWith("₱")
+        ? `${session.name} — ${session.price} (${session.unit})`
+        : `${session.name} — ${session.price} ${session.unit}`,
+    })),
+    ...coachingPackages.map((item) => ({
+      value: item.value,
+      label: `${item.sessions} Coaching Sessions — ${item.price}`,
+    })),
+  ];
+  const allInterests = [...openGymInterests, ...coachingInterests];
+  const selectedPlan = allInterests.some((item) => item.value === plan) ? plan : "";
+  const matchedCoach = coaches.find((item) => item.name.toLowerCase() === coach);
+  const initialMessage = matchedCoach ? `Hi! I'm interested in training with Coach ${matchedCoach.name}. ` : "";
+
+  const errorMessages: Record<string, string> = {
+    "1": "Please enter your full name.",
+    "2": "Please enter a valid contact number.",
+    "3": "Please enter a valid email address.",
+    "4": "Please choose what you're interested in.",
+    "5": `Something went wrong on our end. Please email us at ${gym.email}.`,
+  };
 
   return (
     <section className="relative overflow-hidden py-16 sm:py-24">
@@ -60,11 +68,11 @@ export default async function JoinPage({
           <div className="mt-7 space-y-4 text-sm text-paper/45">
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer email?</p>
-              <a href={`mailto:${GYM.email}`} className="mt-2 inline-flex items-center gap-2 break-all transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{GYM.email}</a>
+              <a href={`mailto:${gym.email}`} className="mt-2 inline-flex items-center gap-2 break-all transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{gym.email}</a>
             </div>
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to chat?</p>
-              <a href={GYM.messenger} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
+              <a href={gym.messenger} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
             </div>
           </div>
         </div>
@@ -109,10 +117,10 @@ export default async function JoinPage({
                 <select id="interest" name="interest" required className="field" defaultValue={selectedPlan}>
                   <option value="" disabled>Choose your way to start…</option>
                   <optgroup label="Open gym">
-                    {interests.slice(0, 3).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    {openGymInterests.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </optgroup>
                   <optgroup label="Personal coaching">
-                    {interests.slice(3).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    {coachingInterests.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                   </optgroup>
                 </select>
               </div>

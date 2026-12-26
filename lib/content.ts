@@ -1,29 +1,18 @@
-// Single source of truth for business content — edit here, updates site-wide.
+// Default site content — the single source of truth for fallbacks.
+// The admin panel stores overrides in the `site_content` table (see lib/content-store.ts).
 
-export const GYM = {
-  name: "Aether Gym",
-  location: "Tagudin, Ilocos Sur",
-  tagline: "Forge Your Strength",
-  motto: "Train Hard. Stay Focused. Be Unstoppable.",
-  address: "PB Building Lacong, Tagudin, Ilocos Sur",
-  email: "the.aether.ph@gmail.com",
-  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/aether.gym.tagudin",
-  messenger: process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/aether.gym.tagudin",
-  hours: [
-    { days: "Monday – Friday", time: "5:00 AM – 9:00 PM" },
-    { days: "Saturday", time: "6:00 AM – 8:00 PM" },
-    { days: "Sunday", time: "Closed" },
-  ], // TODO: confirm real hours with the gym
-  // Minutes from midnight (Asia/Manila), indexed 0 = Sunday … 6 = Saturday. Used by the live open/closed pill.
-  schedule: [
-    { open: null, close: null },
-    { open: 5 * 60, close: 21 * 60 },
-    { open: 5 * 60, close: 21 * 60 },
-    { open: 5 * 60, close: 21 * 60 },
-    { open: 5 * 60, close: 21 * 60 },
-    { open: 5 * 60, close: 21 * 60 },
-    { open: 6 * 60, close: 20 * 60 },
-  ] as { open: number | null; close: number | null }[],
+export type ScheduleDay = { open: number | null; close: number | null };
+
+export type GymInfo = {
+  name: string;
+  location: string;
+  tagline: string;
+  motto: string;
+  address: string;
+  email: string;
+  facebook: string;
+  messenger: string;
+  schedule: ScheduleDay[];
 };
 
 export type Rate = {
@@ -34,6 +23,95 @@ export type Rate = {
   value: string;
   features: string[];
   featured?: boolean;
+};
+
+export type CoachingSession = {
+  name: string;
+  price: string;
+  unit: string;
+  note: string;
+  value: string;
+};
+
+export type CoachingPackage = {
+  sessions: string;
+  price: string;
+  perSession: string;
+  savings: string;
+  value: string;
+  featured?: boolean;
+};
+
+export type Coach = {
+  name: string;
+  image: string;
+  gymYears: string;
+  coachingYears: string;
+  specialties: string[];
+  intro: string;
+};
+
+export type Shake = {
+  name: string;
+  price: string;
+  protein: string;
+  carbs: string;
+  fat: string;
+  calories: string;
+  image: string;
+};
+
+export type Testimonial = {
+  quote: string;
+  name: string;
+};
+
+export type SiteContent = {
+  gym: GymInfo;
+  rates: Rate[];
+  coachingSessions: CoachingSession[];
+  coachingPackages: CoachingPackage[];
+  coaches: Coach[];
+  shakes: Shake[];
+  testimonials: Testimonial[];
+};
+
+// Existing imagery available for pickers in the admin panel.
+export const COACH_IMAGES = [
+  "/images/coach-marvin.webp",
+  "/images/coach-joyce.webp",
+  "/images/hero-athlete.webp",
+  "/images/dumbbell-rack.webp",
+  "/images/plates-bw.webp",
+];
+
+export const SHAKE_IMAGES = [
+  "/images/shake-double-choco.webp",
+  "/images/shake-strawberry.webp",
+  "/images/shake-choco-banana.webp",
+  "/images/shake-oreo.webp",
+  "/images/shake-biscoff.webp",
+];
+
+export const GYM: GymInfo = {
+  name: "Aether Gym",
+  location: "Tagudin, Ilocos Sur",
+  tagline: "Forge Your Strength",
+  motto: "Train Hard. Stay Focused. Be Unstoppable.",
+  address: "PB Building Lacong, Tagudin, Ilocos Sur",
+  email: "the.aether.ph@gmail.com",
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/aether.gym.tagudin",
+  messenger: process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/aether.gym.tagudin",
+  // Minutes from midnight (Asia/Manila), indexed 0 = Sunday … 6 = Saturday. Used by the live open/closed pill.
+  schedule: [
+    { open: null, close: null },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 5 * 60, close: 21 * 60 },
+    { open: 6 * 60, close: 20 * 60 },
+  ],
 };
 
 export const RATES: Rate[] = [
@@ -64,7 +142,7 @@ export const RATES: Rate[] = [
   },
 ];
 
-export const COACHING_SESSIONS = [
+export const COACHING_SESSIONS: CoachingSession[] = [
   {
     name: "1-on-1 Coaching",
     price: "₱400",
@@ -81,7 +159,7 @@ export const COACHING_SESSIONS = [
   },
 ];
 
-export const COACHING_PACKAGES = [
+export const COACHING_PACKAGES: CoachingPackage[] = [
   {
     sessions: "8",
     price: "₱3,000",
@@ -106,7 +184,7 @@ export const COACHING_PACKAGES = [
   },
 ];
 
-export const COACHES = [
+export const COACHES: Coach[] = [
   {
     name: "Marvin",
     image: "/images/coach-marvin.webp",
@@ -125,7 +203,7 @@ export const COACHES = [
   },
 ];
 
-export const SHAKES = [
+export const SHAKES: Shake[] = [
   {
     name: "Double Choco",
     price: "₱100",
@@ -182,7 +260,7 @@ export const AMENITIES = [
   { icon: "wallet", title: "Honest Pricing", desc: "Straightforward walk-in, student, and monthly rates." },
 ];
 
-export const TESTIMONIALS = [
+export const TESTIMONIALS: Testimonial[] = [
   {
     quote: "Best gym in town. The community keeps you coming back and the rates are fair.",
     name: "Member since 2024",
@@ -196,3 +274,48 @@ export const TESTIMONIALS = [
     name: "Regular member",
   },
 ];
+
+export const DEFAULT_CONTENT: SiteContent = {
+  gym: GYM,
+  rates: RATES,
+  coachingSessions: COACHING_SESSIONS,
+  coachingPackages: COACHING_PACKAGES,
+  coaches: COACHES,
+  shakes: SHAKES,
+  testimonials: TESTIMONIALS,
+};
+
+/** "5:00 AM", "9:00 PM" */
+export function formatTime(total: number): string {
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${hour12}:${String(minutes).padStart(2, "0")} ${suffix}`;
+}
+
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+// Display order: Monday → Sunday (indexes into the 0 = Sunday schedule array).
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+/**
+ * Turns the weekly schedule into display rows like
+ * { days: "Monday – Friday", time: "5:00 AM – 9:00 PM" }, grouping consecutive days.
+ */
+export function hoursFor(schedule: ScheduleDay[]): { days: string; time: string }[] {
+  const rows: { days: string; time: string }[] = [];
+  let start = 0;
+  for (let i = 1; i <= WEEK_ORDER.length; i += 1) {
+    const first = schedule[WEEK_ORDER[start]];
+    const next = i < WEEK_ORDER.length ? schedule[WEEK_ORDER[i]] : null;
+    const same = next !== null && next.open === first.open && next.close === first.close;
+    if (!same) {
+      const last = WEEK_ORDER[i - 1];
+      const days = i - start === 1 ? DAY_NAMES[WEEK_ORDER[start]] : `${DAY_NAMES[WEEK_ORDER[start]]} – ${DAY_NAMES[last]}`;
+      const time = first && first.open !== null && first.close !== null ? `${formatTime(first.open)} – ${formatTime(first.close)}` : "Closed";
+      rows.push({ days, time });
+      start = i;
+    }
+  }
+  return rows;
+}

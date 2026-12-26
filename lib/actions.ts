@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getContent } from "@/lib/content-store";
 import { db } from "@/lib/db";
 
 export type LeadState = { error?: string };
@@ -26,16 +27,9 @@ export async function submitLead(formData: FormData): Promise<void> {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     redirect("/join?error=3");
   }
-  const allowedInterests = [
-    "student",
-    "regular",
-    "walkin",
-    "coaching",
-    "coaching-duo",
-    "coaching-8",
-    "coaching-16",
-    "coaching-20",
-  ];
+  // Plan keys come from the current site content, so admin edits stay in sync.
+  const { rates, coachingSessions, coachingPackages } = await getContent();
+  const allowedInterests = [...rates, ...coachingSessions, ...coachingPackages].map((item) => item.value);
   if (!allowedInterests.includes(interest)) {
     redirect("/join?error=4");
   }
