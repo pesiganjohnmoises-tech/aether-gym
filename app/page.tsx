@@ -595,6 +595,11 @@ export default function Home() {
                 </span>
               </a>
             </div>
+            <div className="mt-8" data-reveal>
+              <a href={GYM.messenger} target="_blank" rel="noreferrer" className="btn-gold px-7! py-4!">
+                <Icon name="messenger" className="h-4 w-4" /> Message us on Messenger
+              </a>
+            </div>
             <h3 className="mt-10 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-gold">
               <Icon name="clock" className="h-4 w-4" /> Training hours
             </h3>

@@ -19,6 +19,7 @@ export default function Icon({ name, className = "h-5 w-5" }: IconProps) {
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" /></>,
     bolt: <path d="m13 2-9 12h8l-1 8 9-12h-8l1-8Z" />,
     facebook: <path d="M14 8h3V4h-3c-3 0-5 2-5 5v3H6v4h3v6h4v-6h3l1-4h-4V9c0-.6.4-1 1-1Z" />,
+    messenger: <><path d="M12 2.5C6.6 2.5 2.5 6.5 2.5 11.4c0 2.8 1.4 5.3 3.6 6.9v3.2l3.2-1.8c.9.2 1.8.4 2.7.4 5.4 0 9.5-4 9.5-8.7S17.4 2.5 12 2.5Z" /><path d="m6.8 13.4 3.1-4.3 2.4 2.1 4.5-2.3-3.1 4.3-2.4-2.1-4.5 2.3Z" /></>,
     external: <><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></>,
   };
 

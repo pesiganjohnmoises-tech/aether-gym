@@ -7,7 +7,8 @@ export const GYM = {
   motto: "Train Hard. Stay Focused. Be Unstoppable.",
   address: "PB Building Lacong, Tagudin, Ilocos Sur",
   email: "the.aether.ph@gmail.com",
-  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL ?? "#",
+  facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/aether.gym.tagudin",
+  messenger: process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/aether.gym.tagudin",
   hours: [
     { days: "Monday – Friday", time: "5:00 AM – 9:00 PM" },
     { days: "Saturday", time: "6:00 AM – 8:00 PM" },

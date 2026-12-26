@@ -23,7 +23,7 @@ const spaceMono = Space_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,6 +41,21 @@ export const metadata: Metadata = {
       "Tagudin's strength training community. Student ₱800/mo, Regular ₱850/mo, walk-ins ₱70, personal coaching.",
     url: siteUrl,
     locale: "en_PH",
+    images: [
+      {
+        url: "/images/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Aether Gym Tagudin — rates, location, coaches, and equipment",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Aether Gym Tagudin — Forge Your Strength",
+    description:
+      "Tagudin's strength training community. Student ₱800/mo, Regular ₱850/mo, walk-ins ₱70, personal coaching.",
+    images: ["/images/og-cover.jpg"],
   },
 };
 

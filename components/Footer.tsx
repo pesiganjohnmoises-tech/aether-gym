@@ -26,7 +26,8 @@ export default function Footer() {
             <li><Link href="/about#coaches" className="footer-link">Meet the coaches</Link></li>
             <li><Link href="/#shakes" className="footer-link">Protein shakes</Link></li>
             <li><Link href="/join" className="footer-link">Join the gym</Link></li>
-            {GYM.facebook !== "#" && <li><a href={GYM.facebook} className="footer-link" target="_blank" rel="noreferrer">Facebook page</a></li>}
+            <li><a href={GYM.messenger} className="footer-link" target="_blank" rel="noreferrer">Chat on Messenger</a></li>
+            <li><a href={GYM.facebook} className="footer-link" target="_blank" rel="noreferrer">Facebook page</a></li>
           </ul>
         </div>
 

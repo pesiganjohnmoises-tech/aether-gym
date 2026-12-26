@@ -57,9 +57,15 @@ export default async function JoinPage({
             <div className="flex gap-4"><span className="flex h-10 w-10 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="users" className="h-4 w-4" /></span><div><h2 className="text-sm font-semibold uppercase tracking-wide">A community in your corner</h2><p className="mt-1 text-sm leading-6 text-paper/45">Every level is welcome on our training floor.</p></div></div>
           </div>
 
-          <div className="mt-7 text-sm text-paper/45">
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer email?</p>
-            <a href={`mailto:${GYM.email}`} className="mt-2 inline-flex items-center gap-2 break-all transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{GYM.email}</a>
+          <div className="mt-7 space-y-4 text-sm text-paper/45">
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer email?</p>
+              <a href={`mailto:${GYM.email}`} className="mt-2 inline-flex items-center gap-2 break-all transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{GYM.email}</a>
+            </div>
+            <div>
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to chat?</p>
+              <a href={GYM.messenger} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
+            </div>
           </div>
         </div>
 
