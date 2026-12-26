@@ -4,6 +4,7 @@ import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import { submitLead } from "@/lib/actions";
 import { getContent } from "@/lib/content-store";
+import { interestOptions } from "@/lib/interest-options";
 
 export const metadata: Metadata = {
   title: "Join Now",
@@ -18,25 +19,9 @@ export default async function JoinPage({
   searchParams: Promise<{ submitted?: string; error?: string; plan?: string; coach?: string }>;
 }) {
   const { submitted, error, plan, coach } = await searchParams;
-  const { gym, rates, coachingSessions, coachingPackages, coaches } = await getContent();
-
-  const openGymInterests = rates.map((rate) => ({
-    value: rate.value,
-    label: `${rate.name} — ${rate.price} ${rate.unit}`,
-  }));
-  const coachingInterests = [
-    ...coachingSessions.map((session) => ({
-      value: session.value,
-      label: session.unit.startsWith("₱")
-        ? `${session.name} — ${session.price} (${session.unit})`
-        : `${session.name} — ${session.price} ${session.unit}`,
-    })),
-    ...coachingPackages.map((item) => ({
-      value: item.value,
-      label: `${item.sessions} Coaching Sessions — ${item.price}`,
-    })),
-  ];
-  const allInterests = [...openGymInterests, ...coachingInterests];
+  const content = await getContent();
+  const { gym, coaches } = content;
+  const { openGym: openGymInterests, coaching: coachingInterests, all: allInterests } = interestOptions(content);
   const selectedPlan = allInterests.some((item) => item.value === plan) ? plan : "";
   const matchedCoach = coaches.find((item) => item.name.toLowerCase() === coach);
   const initialMessage = matchedCoach ? `Hi! I'm interested in training with Coach ${matchedCoach.name}. ` : "";
@@ -89,6 +74,11 @@ export default async function JoinPage({
             </div>
           ) : (
             <form action={submitLead} className="card p-6 sm:p-9">
+              <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="company">Company</label>
+                <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+
               <div className="mb-8 flex items-center justify-between gap-4 border-b border-white/10 pb-6">
                 <div><p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Membership inquiry</p><h2 className="mt-2 font-heading text-2xl font-semibold uppercase">Start your journey</h2></div>
                 <span className="hidden font-display text-5xl text-white/5 sm:block">01</span>

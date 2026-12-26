@@ -33,6 +33,24 @@ and cached; saving calls `updateTag("site-content")` to refresh them.
 Not editable in the panel (still in code): homepage headlines and section copy,
 about-page story, and the original rate poster images in `/public/images`.
 
+## Inquiry email notifications
+
+Every `/join` submission is saved to the `leads` table and also emailed to the gym
+through Gmail SMTP (nodemailer). The customer's email is set as `Reply-To`, so you
+can reply to them straight from Gmail.
+
+Set these in Vercel (Project → Settings → Environment Variables) and locally in
+`.env.local` for testing:
+
+- `GMAIL_USER` — the Gmail account that sends the notification (`the.aether.ph@gmail.com`)
+- `GMAIL_APP_PASSWORD` — a 16-character Google **App Password**
+  (Google Account → Security → 2-Step Verification → App passwords → create "Aether Gym Website")
+- `INQUIRY_EMAIL` — optional override for the recipient; otherwise notifications go to
+  the email set in `/admin` → Gym & Hours
+
+If the mail variables are missing or Gmail is unreachable, the inquiry is still
+saved and shown in `/admin/leads` — only the email is skipped and logged.
+
 ## Local development
 
 ```sh
@@ -64,6 +82,9 @@ node --env-file=.env.local scripts/migrate.mjs
 3. Add env vars in Vercel:
    - `DATABASE_URL` — Neon connection string
    - `ADMIN_PASSWORD` — admin panel password (`/admin`)
+   - `GMAIL_USER` — Gmail account that sends inquiry notification emails
+   - `GMAIL_APP_PASSWORD` — Google App Password for that Gmail account
+   - `INQUIRY_EMAIL` — optional; where inquiry emails go (defaults to the gym email in `/admin`)
    - `NEXT_PUBLIC_SITE_URL` — final site URL
    - `NEXT_PUBLIC_FACEBOOK_URL` — gym's Facebook page
 4. Deploy, then run `npm run db:migrate` locally with the Neon `DATABASE_URL`
