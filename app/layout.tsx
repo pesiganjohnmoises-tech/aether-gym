@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Anton, Oswald, Space_Mono } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import MessengerButton from "@/components/MessengerButton";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />
+        <MessengerButton />
       </body>
     </html>
   );

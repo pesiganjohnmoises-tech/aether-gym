@@ -52,7 +52,7 @@ export default function Footer() {
       <div className="relative border-t border-white/8">
         <div className="site-container flex flex-col gap-2 py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/35 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Aether Gym Tagudin</p>
-          <p>Built for every lifter</p>
+          <p className="sm:mr-48">Built for every lifter</p>
         </div>
       </div>
     </footer>
