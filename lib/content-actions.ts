@@ -3,7 +3,7 @@
 import { updateTag } from "next/cache";
 import { isAdminAuthenticated } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { CONTENT_TAG } from "@/lib/content-store";
+import { CONTENT_TAG, readContent } from "@/lib/content-store";
 import {
   ContentError,
   parseCoaches,
@@ -14,8 +14,10 @@ import {
   parseShakes,
   parseTestimonials,
 } from "@/lib/content-validation";
+import { sendTestEmail } from "@/lib/email";
 
 export type SaveResult = { ok: true } | { ok: false; error: string };
+export type TestEmailActionResult = { ok: boolean; message: string };
 
 async function upsert(section: string, data: unknown) {
   const sql = db();
@@ -78,4 +80,20 @@ export async function saveContentSection(section: string, payload: unknown): Pro
   }
 
   return { ok: true };
+}
+
+/** Admin-only: sends a test email with the current mail configuration and reports the result. */
+export async function sendTestInquiryEmail(): Promise<TestEmailActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { ok: false, message: "Your session expired. Please log in again." };
+  }
+
+  const content = await readContent();
+  const result = await sendTestEmail(content.gym);
+  return result.ok
+    ? {
+        ok: true,
+        message: `Test email sent to ${result.to}. Check that inbox (and spam) — inquiry notifications will arrive there.`,
+      }
+    : { ok: false, message: result.error };
 }

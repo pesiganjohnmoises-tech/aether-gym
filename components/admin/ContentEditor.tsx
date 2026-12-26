@@ -3,7 +3,8 @@
 import { useState, useTransition, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { saveContentSection } from "@/lib/content-actions";
+import { saveContentSection, sendTestInquiryEmail } from "@/lib/content-actions";
+import type { EmailStatus } from "@/lib/email";
 import {
   COACH_IMAGES,
   SHAKE_IMAGES,
@@ -248,7 +249,62 @@ function dayToInput(day: ScheduleDay | undefined): DayInput {
   return { open: minutesToTimeInput(day.open), close: minutesToTimeInput(day.close), closed: false };
 }
 
-function GymEditor({ gym }: { gym: GymInfo }) {
+function EmailTestPanel({ status }: { status: EmailStatus }) {
+  const [pending, startTransition] = useTransition();
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+
+  const runTest = () => {
+    setResult(null);
+    startTransition(async () => {
+      setResult(await sendTestInquiryEmail());
+    });
+  };
+
+  return (
+    <Panel
+      title="Inquiry email notifications"
+      description="Every Join form submission is saved to Inquiries and emailed to the address below."
+    >
+      <div className="flex items-start gap-3">
+        <span
+          className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${status.configured ? "bg-emerald-400" : "bg-amber-400"}`}
+        />
+        {status.configured ? (
+          <p className="max-w-2xl text-sm leading-6 text-paper/70">
+            <span className="font-semibold text-emerald-300">Configured.</span> Notifications are sent from{" "}
+            <span className="text-paper">{status.sender}</span> to{" "}
+            <span className="text-paper">{status.recipient}</span>. The recipient follows the saved Email address
+            above (or the INQUIRY_EMAIL env var when set).
+          </p>
+        ) : (
+          <p className="max-w-2xl text-sm leading-6 text-paper/70">
+            <span className="font-semibold text-amber-300">Not configured yet.</span> Missing{" "}
+            {status.missing.join(" and ")} on this deployment. Add them in Vercel → Settings → Environment
+            Variables, then redeploy. Until then, inquiries are still saved to Inquiries.
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        <button
+          type="button"
+          onClick={runTest}
+          disabled={pending}
+          className="btn-ghost px-5! py-3! text-[10px]! disabled:cursor-wait disabled:opacity-60"
+        >
+          {pending ? "Sending…" : "Send test email"}
+        </button>
+        {result && (
+          <p role="status" className={`max-w-2xl text-sm leading-6 ${result.ok ? "text-emerald-300" : "text-red-300"}`}>
+            {result.ok ? "✓ " : ""}
+            {result.message}
+          </p>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+function GymEditor({ gym, emailStatus }: { gym: GymInfo; emailStatus: EmailStatus }) {
   const { pending, status, save } = useSectionSave("gym");
   const [details, setDetails] = useState({
     location: gym.location,
@@ -338,6 +394,8 @@ function GymEditor({ gym }: { gym: GymInfo }) {
           })}
         </div>
       </Panel>
+
+      <EmailTestPanel status={emailStatus} />
 
       <SaveBar pending={pending} status={status} onSave={onSave} />
     </>
@@ -739,9 +797,11 @@ function TestimonialsEditor({ testimonials }: { testimonials: Testimonial[] }) {
 export default function ContentEditor({
   content,
   section,
+  emailStatus,
 }: {
   content: SiteContent;
   section: ContentSection;
+  emailStatus: EmailStatus;
 }) {
   const activeTab = TABS.find((tab) => tab.id === section) ?? TABS[0];
 
@@ -769,7 +829,7 @@ export default function ContentEditor({
       <p className="mt-5 text-sm leading-6 text-paper/45">{activeTab.hint}</p>
 
       <div key={section}>
-        {section === "gym" && <GymEditor gym={content.gym} />}
+        {section === "gym" && <GymEditor gym={content.gym} emailStatus={emailStatus} />}
         {section === "rates" && <RatesEditor rates={content.rates} />}
         {section === "coaching" && (
           <CoachingEditor sessions={content.coachingSessions} packages={content.coachingPackages} />

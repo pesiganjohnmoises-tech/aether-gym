@@ -51,6 +51,11 @@ Set these in Vercel (Project → Settings → Environment Variables) and locally
 If the mail variables are missing or Gmail is unreachable, the inquiry is still
 saved and shown in `/admin/leads` — only the email is skipped and logged.
 
+To check the setup: open `/admin` → **Gym & Hours** → **Inquiry email
+notifications** shows whether Gmail is configured on the live deployment, and
+**Send test email** sends a test message and reports the exact result (including
+Gmail login errors).
+
 ## Local development
 
 ```sh
