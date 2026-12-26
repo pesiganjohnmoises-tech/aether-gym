@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Rates & Coaching",
     description: `Aether Gym Tagudin rates: ${rates.map((rate) => `${rate.name} ${rate.price}`).join(", ")}, personal coaching from ${coachingSessions[0]?.price ?? ""}.`,
+    alternates: { canonical: "/rates" },
   };
 }
 
@@ -18,13 +19,22 @@ export default async function RatesPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-white/8 py-20 sm:py-28">
+      <section className="relative overflow-hidden border-b border-white/8 py-14 sm:py-28">
         <div className="hero-grid pointer-events-none absolute inset-0" />
         <div className="pointer-events-none absolute right-0 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-gold/10 blur-[130px]" />
         <div className="site-container relative">
           <p className="kicker hero-enter">No hidden fees. No sign-up charges.</p>
-          <h1 className="hero-enter hero-enter-delay-1 mt-6 max-w-5xl font-display text-[clamp(4rem,9vw,8rem)] uppercase leading-[0.88]">Invest in<br /><span className="text-gold">your strongest self.</span></h1>
+          <h1 className="hero-enter hero-enter-delay-1 mt-6 max-w-5xl font-display text-[clamp(3.4rem,9vw,8rem)] uppercase leading-[0.88]">Invest in<br /><span className="text-gold">your strongest self.</span></h1>
           <p className="hero-enter hero-enter-delay-2 mt-7 max-w-xl text-lg leading-8 text-paper/60">Start with a single session or build a consistent routine. There&apos;s a straightforward option for every goal and budget.</p>
+          <div className="hero-enter hero-enter-delay-3 mt-9 flex flex-wrap gap-3">
+            {rates.map((rate) => (
+              <div key={rate.value} className="flex items-baseline gap-2.5 border border-white/12 bg-ink-soft/80 px-4 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/60">{rate.name}</span>
+                <span className="font-display text-2xl leading-none text-gold">{rate.price}</span>
+                <span className="text-[11px] text-paper/50">{rate.unit}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -48,7 +58,7 @@ export default async function RatesPage() {
               </Reveal>
             ))}
           </div>
-          <Reveal><p className="mt-6 font-mono text-[10px] leading-6 tracking-[0.08em] text-paper/35">Walk-ins are welcome during open hours. Student rate requires a valid school ID. Monthly memberships start on your first day.</p></Reveal>
+          <Reveal><p className="mt-6 font-mono text-[11px] leading-6 tracking-[0.04em] text-paper/55">Walk-ins are welcome during open hours. Student rate requires a valid school ID. Monthly memberships start on your first day.</p></Reveal>
         </div>
       </section>
 

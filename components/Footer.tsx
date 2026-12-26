@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import type { GymInfo } from "@/lib/content";
+import { hoursFor, type GymInfo } from "@/lib/content";
 
 export default function Footer({ gym }: { gym: GymInfo }) {
+  const trainingHours = hoursFor(gym.schedule);
+  const phoneHref = gym.phone ? `tel:${gym.phone.replace(/[^\d+]/g, "")}` : "";
+
   return (
     <footer className="relative overflow-hidden border-t border-white/8 bg-ink">
       <div className="pointer-events-none absolute -bottom-36 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/8 blur-[100px]" />
-      <div className="site-container relative grid gap-12 py-16 md:grid-cols-[1.3fr_0.7fr_1fr] lg:gap-20">
+      <div className="site-container relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.25fr_0.65fr_0.95fr_0.8fr] lg:gap-12">
         <div>
           <Link href="/" className="inline-flex items-center gap-4">
             <Image src="/images/aether-logo.webp" alt="Aether Gym" width={500} height={500} sizes="84px" className="h-20 w-20 object-contain" />
@@ -42,15 +45,33 @@ export default function Footer({ gym }: { gym: GymInfo }) {
               <Icon name="mail" className="h-5 w-5 shrink-0 text-gold" />
               <span className="break-all">{gym.email}</span>
             </a>
+            {gym.phone && (
+              <a href={phoneHref} className="flex items-center gap-3 transition-colors hover:text-gold">
+                <Icon name="phone" className="h-5 w-5 shrink-0 text-gold" />
+                <span>{gym.phone}</span>
+              </a>
+            )}
           </div>
-          <div className="mt-6 flex gap-5 font-mono text-[10px] uppercase tracking-wider text-paper/40">
+          <div className="mt-6 flex gap-5 font-mono text-[10px] uppercase tracking-wider text-paper/50">
             <Link href="/privacy" className="hover:text-gold">Privacy</Link>
             <Link href="/terms" className="hover:text-gold">Terms</Link>
           </div>
         </div>
+
+        <div>
+          <h2 className="footer-heading">Training hours</h2>
+          <ul className="mt-5 space-y-2.5 text-sm text-paper/60">
+            {trainingHours.map((row) => (
+              <li key={row.days} className="flex flex-col gap-0.5 border-b border-white/8 pb-2.5">
+                <span className="text-paper/55">{row.days}</span>
+                <span className={row.time === "Closed" ? "text-paper/40" : "text-paper/80"}>{row.time}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="relative border-t border-white/8">
-        <div className="site-container flex flex-col gap-2 py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="site-container flex flex-col gap-2 py-5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Aether Gym Tagudin</p>
           <p className="sm:mr-48">Built for every lifter</p>
         </div>

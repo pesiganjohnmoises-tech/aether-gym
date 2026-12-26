@@ -7,11 +7,13 @@ and fully static marketing pages.
 
 ## Pages
 
-- `/` — home: coach-led hero, amenities, rates, coaches, protein shakes, testimonials, map, hours, contact
+- `/` — home: coach-led hero, amenities, rates, coaches, protein shakes, testimonials, FAQ, map, hours, contact
 - `/rates` — full membership and personal coaching rates (Student ₱800/mo, Regular ₱850/mo, Walk-in ₱70)
 - `/about` — story, training values, and coach profiles
-- `/join` — inquiry form → saves to the `leads` table in Postgres
-- `/privacy`, `/terms`
+- `/join` — inquiry form → saves to the `leads` table and emails the gym
+- `/privacy`, `/terms`, custom branded 404
+- `/manifest.webmanifest`, `/apple-icon.png`, `/icons/*` — home-screen icons
+- Health-club JSON-LD (`ExerciseGym`) on the home page + canonical URLs on all pages
 - `/admin` — password-protected management panel (uses `ADMIN_PASSWORD`):
   **Site Content** editor (gym info & hours, rates, coaching, coaches, shakes,
   testimonials) and **Inquiries** inbox
@@ -32,6 +34,19 @@ and cached; saving calls `updateTag("site-content")` to refresh them.
 
 Not editable in the panel (still in code): homepage headlines and section copy,
 about-page story, and the original rate poster images in `/public/images`.
+
+## SEO, analytics & contact
+
+- **Structured data:** the home page emits `ExerciseGym` JSON-LD built from the live
+  content (address, hours, offers/rates, phone when set, Facebook page).
+- **Canonical URLs** are set per page via `alternates.canonical`.
+- **Vercel Web Analytics** is wired in (`@vercel/analytics`); enable Web Analytics in
+  the Vercel project dashboard to start collecting page views and Messenger clicks.
+- **Google Search Console:** add the property, copy the HTML-tag `content` value into
+  `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Vercel, redeploy, then submit
+  `/sitemap.xml`.
+- **Phone / mobile** is optional in `/admin` → Gym & Hours; when filled it adds
+  tap-to-call links in the contact section, footer, join page, and JSON-LD.
 
 ## Inquiry email notifications
 
@@ -90,6 +105,7 @@ node --env-file=.env.local scripts/migrate.mjs
    - `GMAIL_USER` — Gmail account that sends inquiry notification emails
    - `GMAIL_APP_PASSWORD` — Google App Password for that Gmail account
    - `INQUIRY_EMAIL` — optional; where inquiry emails go (defaults to the gym email in `/admin`)
+   - `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` — optional; Search Console HTML-tag verification value
    - `NEXT_PUBLIC_SITE_URL` — final site URL
    - `NEXT_PUBLIC_FACEBOOK_URL` — gym's Facebook page
 4. Deploy, then run `npm run db:migrate` locally with the Neon `DATABASE_URL`

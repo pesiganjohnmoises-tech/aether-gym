@@ -1,5 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anton, Oswald, Space_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MessengerButton from "@/components/MessengerButton";
@@ -27,6 +28,10 @@ const spaceMono = Space_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
 
+export const viewport: Viewport = {
+  themeColor: "#060608",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const { gym, rates, coachingSessions } = await getContent();
   const city = gym.location.split(",")[0].trim();
@@ -35,10 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const plans = rates.map((rate) => `${rate.name} ${rate.price}`).join(", ");
   const coachingFrom = coachingSessions[0]?.price ?? "";
   const description = `${gym.name} is ${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}. Forge your strength with us.`;
+  const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
   const shortDescription = `${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}.`;
 
   return {
     metadataBase: new URL(siteUrl),
+    ...(googleVerification ? { verification: { google: googleVerification } } : {}),
     title: {
       default: title,
       template: `%s — ${brand}`,
@@ -89,6 +96,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="flex-1">{children}</main>
         <Footer gym={gym} />
         <MessengerButton href={gym.messenger} />
+        <Analytics />
       </body>
     </html>
   );

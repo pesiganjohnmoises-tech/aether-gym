@@ -4,6 +4,7 @@ import { getContent } from "@/lib/content-store";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Aether Gym Tagudin collects, uses, and protects your personal information.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default async function PrivacyPage() {

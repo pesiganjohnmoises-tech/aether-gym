@@ -311,6 +311,7 @@ function GymEditor({ gym, emailStatus }: { gym: GymInfo; emailStatus: EmailStatu
     motto: gym.motto,
     address: gym.address,
     email: gym.email,
+    phone: gym.phone,
     facebook: gym.facebook,
     messenger: gym.messenger,
   });
@@ -341,12 +342,13 @@ function GymEditor({ gym, emailStatus }: { gym: GymInfo; emailStatus: EmailStatu
           <TextField label="Location (city / province)" value={details.location} onChange={setDetail("location")} maxLength={80} />
           <TextField label="Motto (marquee + footer)" value={details.motto} onChange={setDetail("motto")} maxLength={160} />
           <TextField label="Email address" type="email" value={details.email} onChange={setDetail("email")} maxLength={120} />
-          <TextField label="Street address" value={details.address} onChange={setDetail("address")} maxLength={200} />
+          <TextField label="Phone / mobile (optional)" type="tel" value={details.phone} onChange={setDetail("phone")} maxLength={30} placeholder="09XX XXX XXXX" />
+          <TextField label="Street address" value={details.address} onChange={setDetail("address")} maxLength={200} className="sm:col-span-2" />
           <TextField label="Facebook page URL" type="url" value={details.facebook} onChange={setDetail("facebook")} maxLength={300} />
           <TextField label="Messenger link (m.me)" type="url" value={details.messenger} onChange={setDetail("messenger")} maxLength={300} />
         </div>
         <p className="text-xs leading-6 text-paper/40">
-          URLs must start with https://. The address also drives the Google Map and &ldquo;Get directions&rdquo; link.
+          URLs must start with https://. A phone number adds tap-to-call links on the website and in search data. The address also drives the Google Map and &ldquo;Get directions&rdquo; link.
         </p>
       </Panel>
 

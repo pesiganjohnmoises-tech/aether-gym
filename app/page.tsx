@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,6 +7,13 @@ import OpenStatus from "@/components/OpenStatus";
 import PageMotion from "@/components/PageMotion";
 import { hoursFor } from "@/lib/content";
 import { getContent } from "@/lib/content-store";
+import { buildGymJsonLd } from "@/lib/structured-data";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function SectionHeader({
   index,
@@ -39,7 +47,8 @@ function SectionHeader({
 }
 
 export default async function Home() {
-  const { gym, rates, coachingSessions, coachingPackages, coaches, shakes, testimonials } = await getContent();
+  const content = await getContent();
+  const { gym, rates, coachingSessions, coachingPackages, coaches, shakes, testimonials } = content;
   const [walkIn, student, regular] = rates;
   const homeRates = [student, regular, walkIn];
   const trainingHours = hoursFor(gym.schedule);
@@ -53,6 +62,31 @@ export default async function Home() {
   const mapQuery = encodeURIComponent(`${gym.address}, Philippines`);
   const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
+  const phoneHref = gym.phone ? `tel:${gym.phone.replace(/[^\d+]/g, "")}` : "";
+  const jsonLd = buildGymJsonLd(content, siteUrl);
+  const hoursSummary = trainingHours.map((row) => `${row.days}: ${row.time}`).join(" · ");
+  const faqs = [
+    {
+      question: "How much does it cost to join Aether Gym?",
+      answer: `${walkIn.name} is ${walkIn.price} ${walkIn.unit}. ${student.name} is ${student.price} ${student.unit} with a valid school ID, and ${regular.name} is ${regular.price} ${regular.unit}. Personal coaching starts at ${coachingFrom} ${coachingSessions[0].unit}. No hidden fees or sign-up charges.`,
+    },
+    {
+      question: "Where is the gym and when is it open?",
+      answer: `${gym.address}. Training hours — ${hoursSummary}.`,
+    },
+    {
+      question: "Do I need a membership to work out?",
+      answer: `No. Walk-ins are welcome during open hours for ${walkIn.price} ${walkIn.unit}, and monthly memberships give you full gym access every open hour. Pay at the front desk — no sign-up fees.`,
+    },
+    {
+      question: "What if I'm a complete beginner?",
+      answer: `You'll fit right in. The floor is built for every level, and our coaches can set you up with a plan. 1-on-1 coaching starts at ${coachingFrom} ${coachingSessions[0].unit}, and duo sessions are ${duoSession.price}.`,
+    },
+    {
+      question: "How do I ask a question or sign up?",
+      answer: `Send an inquiry through our Join form, message us on Messenger, or drop by during open hours at ${gym.address}. We usually reply within the day.`,
+    },
+  ];
 
   const steps = [
     {
@@ -99,15 +133,15 @@ export default async function Home() {
             </div>
             <dl data-hero-intro className="mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
               <div className="border-r border-white/10 pr-3">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</dt>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Walk-in</dt>
                 <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{walkIn.price}</dd>
               </div>
               <div className="border-r border-white/10 px-3 sm:px-6">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Student / mo</dt>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Student / mo</dt>
                 <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{student.price}</dd>
               </div>
               <div className="pl-3 sm:pl-6">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Monthly</dt>
+                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Monthly</dt>
                 <dd className="mt-1 font-display text-2xl text-gold sm:text-3xl">{regular.price}</dd>
               </div>
             </dl>
@@ -139,7 +173,7 @@ export default async function Home() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/15 to-transparent" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/55 via-transparent to-transparent" />
               <div className="absolute right-5 top-5 border border-white/15 bg-ink/55 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-paper/70 backdrop-blur">
-                Strength floor · 2714
+                Training floor · Tagudin
               </div>
               <div className="absolute bottom-5 right-5 z-10 max-w-[250px] border-l-2 border-gold bg-ink/85 p-5 shadow-2xl backdrop-blur-md">
                 <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-gold">
@@ -155,7 +189,7 @@ export default async function Home() {
         </div>
 
         <div className="pointer-events-none absolute inset-x-0 bottom-5 hidden sm:block">
-          <div className="site-container flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.24em] text-paper/35">
+          <div className="site-container flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] text-paper/55">
             <span>Scroll to explore</span>
             <span className="flex items-center gap-3"><span className="h-px w-10 bg-gold/60" />Forged in Tagudin</span>
           </div>
@@ -223,7 +257,7 @@ export default async function Home() {
                 <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
                   <Icon name="coach" className="h-5 w-5" />
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">02</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/45">02</span>
               </div>
               <div className="mt-8">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Personal coaching</h3>
@@ -239,7 +273,7 @@ export default async function Home() {
                 <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
                   <Icon name="users" className="h-5 w-5" />
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">03</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/45">03</span>
               </div>
               <div className="mt-8">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Real community</h3>
@@ -255,7 +289,7 @@ export default async function Home() {
                 <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
                   <Icon name="wallet" className="h-5 w-5" />
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">04</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/45">04</span>
               </div>
               <div className="mt-6">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Honest pricing</h3>
@@ -263,15 +297,15 @@ export default async function Home() {
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Walk-in</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Walk-in</p>
                   <p className="mt-1 font-display text-2xl text-paper">{walkIn.price}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Student / mo</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Student / mo</p>
                   <p className="mt-1 font-display text-2xl text-paper">{student.price}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/40">Monthly</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Monthly</p>
                   <p className="mt-1 font-display text-2xl text-gold">{regular.price}</p>
                 </div>
               </div>
@@ -282,7 +316,7 @@ export default async function Home() {
                 <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
                   <Icon name="pulse" className="h-5 w-5" />
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">05</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/45">05</span>
               </div>
               <div className="mt-8">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Cardio &amp; conditioning</h3>
@@ -295,7 +329,7 @@ export default async function Home() {
                 <span className="flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/5 text-gold">
                   <Icon name="machine" className="h-5 w-5" />
                 </span>
-                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/30">06</span>
+                <span className="font-mono text-[10px] tracking-[0.18em] text-paper/45">06</span>
               </div>
               <div className="mt-8">
                 <h3 className="font-heading text-xl font-semibold uppercase tracking-wide">Training machines</h3>
@@ -323,7 +357,7 @@ export default async function Home() {
               </div>
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/25 to-transparent" />
               <span className="absolute left-5 top-5 border border-white/15 bg-ink/60 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-paper/70 backdrop-blur">
-                Aether floor // 2714
+                Aether floor // Tagudin
               </span>
               <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
                 <p className="mono-label text-gold">Iron. Effort. Community.</p>
@@ -354,7 +388,7 @@ export default async function Home() {
               <Link href="/join" className="btn-gold px-7! py-4!">
                 Send an inquiry <Icon name="arrow" className="h-4 w-4" />
               </Link>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/40">No pressure. No commitment.</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-paper/60">No pressure. No commitment.</span>
             </div>
           </div>
         </div>
@@ -390,7 +424,7 @@ export default async function Home() {
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/50">{rate.name}</p>
                 <div className="mt-6 flex items-end gap-3">
                   <span className="font-display text-7xl leading-none text-gold-gradient">{rate.price}</span>
-                  <span className="pb-2 text-xs text-paper/40">{rate.unit}</span>
+                  <span className="pb-2 text-xs text-paper/60">{rate.unit}</span>
                 </div>
                 <p className="mt-5 text-sm leading-6 text-paper/55">{rate.note}</p>
                 <ul className="mt-6 mb-8 space-y-3 border-t border-white/10 pt-6">
@@ -431,7 +465,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          <p className="mt-5 font-mono text-[10px] leading-6 tracking-[0.08em] text-paper/35" data-reveal>
+          <p className="mt-5 font-mono text-[11px] leading-6 tracking-[0.04em] text-paper/55" data-reveal>
             Walk-ins are welcome during open hours. Student rate requires a valid school ID. Monthly memberships start on your first day.
           </p>
         </div>
@@ -526,10 +560,10 @@ export default async function Home() {
                     <strong className="font-display text-3xl font-normal text-gold">{shake.protein}</strong>
                     <span className="font-mono text-[9px] uppercase tracking-wider text-paper/45">Protein</span>
                   </div>
-                  <dl className="mt-4 grid grid-cols-3 gap-1 font-mono text-[8px] uppercase text-paper/40">
-                    <div><dt>Carbs</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.carbs}</dd></div>
-                    <div><dt>Fat</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.fat}</dd></div>
-                    <div><dt>Energy</dt><dd className="mt-1 text-[10px] text-paper/75">{shake.calories}</dd></div>
+                  <dl className="mt-4 grid grid-cols-3 gap-1 font-mono text-[10px] uppercase text-paper/55">
+                    <div><dt>Carbs</dt><dd className="mt-1 text-[11px] text-paper/80">{shake.carbs}</dd></div>
+                    <div><dt>Fat</dt><dd className="mt-1 text-[11px] text-paper/80">{shake.fat}</dd></div>
+                    <div><dt>Energy</dt><dd className="mt-1 text-[11px] text-paper/80">{shake.calories}</dd></div>
                   </dl>
                 </div>
               </article>
@@ -537,7 +571,7 @@ export default async function Home() {
           </div>
 
           <div data-reveal>
-            <p className="mt-6 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-paper/35">
+            <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-paper/55">
               Available at the gym · Nutritional values from the Aether shake menu
             </p>
             <details className="poster-details mx-auto mt-6 max-w-3xl border border-white/10 bg-ink-soft">
@@ -581,11 +615,34 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 07 // Visit */}
+      {/* 07 // FAQ */}
+      <section id="faq" className="section-pad scroll-mt-20 border-b border-white/8">
+        <div className="site-container">
+          <SectionHeader
+            index="07"
+            label="FAQ"
+            title={<>Questions?<br /><span className="text-gold">Answered.</span></>}
+            copy="Straight answers before you step on the floor. Still unsure? Message us — we usually reply within the day."
+          />
+          <div className="mt-12 grid gap-4 lg:grid-cols-2" data-reveal-group>
+            {faqs.map((faq) => (
+              <details key={faq.question} className="poster-details h-fit border border-white/10 bg-ink-soft">
+                <summary className="flex items-center justify-between gap-5 p-6 font-heading text-base font-semibold uppercase leading-snug tracking-wide transition-colors hover:text-gold sm:text-lg">
+                  <span>{faq.question}</span>
+                  <span className="poster-chevron font-display text-2xl font-normal leading-none text-gold transition-transform">+</span>
+                </summary>
+                <p className="border-t border-white/10 p-6 text-sm leading-7 text-paper/65">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 08 // Visit */}
       <section id="contact" className="scroll-mt-20 border-b border-white/8 bg-ink-soft/40">
         <div className="site-container grid gap-12 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch lg:py-28">
           <div>
-            <p className="section-index" data-reveal><b>07</b> // Visit</p>
+            <p className="section-index" data-reveal><b>08</b> // Visit</p>
             <h2 className="mt-4 font-display text-[clamp(2.6rem,5vw,4.6rem)] uppercase leading-[0.92]" data-reveal>
               Come find<br /><span className="text-gold">your strength.</span>
             </h2>
@@ -598,17 +655,26 @@ export default async function Home() {
               >
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="location" /></span>
                 <span>
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Visit the gym</span>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/60">Visit the gym</span>
                   <span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{gym.address}</span>
                 </span>
               </a>
               <a href={`mailto:${gym.email}`} className="group flex max-w-md gap-4">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="mail" /></span>
                 <span>
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/40">Email us</span>
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/60">Email us</span>
                   <span className="mt-1 block break-all text-paper/75 transition-colors group-hover:text-gold">{gym.email}</span>
                 </span>
               </a>
+              {gym.phone && (
+                <a href={phoneHref} className="group flex max-w-md gap-4">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-gold/25 text-gold"><Icon name="phone" /></span>
+                  <span>
+                    <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-paper/50">Call or text</span>
+                    <span className="mt-1 block text-paper/75 transition-colors group-hover:text-gold">{gym.phone}</span>
+                  </span>
+                </a>
+              )}
             </div>
             <div className="mt-8" data-reveal>
               <a href={gym.messenger} target="_blank" rel="noreferrer" className="btn-gold px-7! py-4!">
@@ -664,7 +730,7 @@ export default async function Home() {
           className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 opacity-[0.04]"
         />
         <div className="site-container relative">
-          <p className="section-index justify-center" data-reveal><b>08</b> // Join</p>
+          <p className="section-index justify-center" data-reveal><b>09</b> // Join</p>
           <h2 className="mx-auto mt-6 max-w-4xl font-display text-[clamp(3.2rem,8vw,7rem)] uppercase leading-[0.92]" data-reveal>
             Your first rep<br /><span className="text-gold-gradient">starts today.</span>
           </h2>
@@ -680,6 +746,10 @@ export default async function Home() {
         </div>
       </section>
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <PageMotion />
     </>
   );

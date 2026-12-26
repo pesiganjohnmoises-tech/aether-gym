@@ -10,6 +10,7 @@ export type GymInfo = {
   motto: string;
   address: string;
   email: string;
+  phone: string;
   facebook: string;
   messenger: string;
   schedule: ScheduleDay[];
@@ -100,6 +101,7 @@ export const GYM: GymInfo = {
   motto: "Train Hard. Stay Focused. Be Unstoppable.",
   address: "PB Building Lacong, Tagudin, Ilocos Sur",
   email: "the.aether.ph@gmail.com",
+  phone: "", // optional — set in /admin → Gym & Hours to show call/text links
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/aether.gym.tagudin",
   messenger: process.env.NEXT_PUBLIC_MESSENGER_URL || "https://m.me/aether.gym.tagudin",
   // Minutes from midnight (Asia/Manila), indexed 0 = Sunday … 6 = Saturday. Used by the live open/closed pill.

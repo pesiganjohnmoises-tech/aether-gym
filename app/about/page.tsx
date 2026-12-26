@@ -8,6 +8,7 @@ import { getContent } from "@/lib/content-store";
 export const metadata: Metadata = {
   title: "About & Coaches",
   description: "Meet Marvin and Joyce, the personal trainers at Aether Gym Tagudin, and discover a supportive community built for every lifter.",
+  alternates: { canonical: "/about" },
 };
 
 const values = [

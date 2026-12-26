@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Service",
   description: "Terms for using Aether Gym Tagudin's facilities and website.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

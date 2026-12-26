@@ -54,6 +54,15 @@ function integer(value: unknown, label: string, min: number, max: number): numbe
   return value;
 }
 
+function optionalPhone(value: unknown): string {
+  const s = typeof value === "string" ? value.trim() : "";
+  if (!s) return "";
+  if (!/^[0-9+()\-\s.]{7,30}$/.test(s)) {
+    throw new ContentError("Phone number is invalid — use digits, spaces, +, -, parentheses, and dots only.");
+  }
+  return s;
+}
+
 function webUrl(value: unknown, label: string): string {
   const s = text(value, label, 300);
   if (!/^https?:\/\/\S+$/i.test(s)) throw new ContentError(`${label} must start with https://`);
@@ -81,6 +90,7 @@ export function parseGym(input: unknown): GymInfo {
     motto: text(o.motto, "Motto", 160),
     address: text(o.address, "Address", 200),
     email: text(o.email, "Email", 120),
+    phone: optionalPhone(o.phone),
     facebook: webUrl(o.facebook, "Facebook page URL"),
     messenger: webUrl(o.messenger, "Messenger link"),
     schedule,

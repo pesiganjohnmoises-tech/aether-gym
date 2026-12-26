@@ -3,12 +3,14 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import { submitLead } from "@/lib/actions";
+import SubmitButton from "@/components/SubmitButton";
 import { getContent } from "@/lib/content-store";
 import { interestOptions } from "@/lib/interest-options";
 
 export const metadata: Metadata = {
   title: "Join Now",
   description: "Start at Aether Gym Tagudin. Inquire about walk-ins, monthly memberships, personal coaching, or discounted coaching packages.",
+  alternates: { canonical: "/join" },
 };
 
 export const instant = false;
@@ -59,6 +61,12 @@ export default async function JoinPage({
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to chat?</p>
               <a href={gym.messenger} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
             </div>
+            {gym.phone && (
+              <div>
+                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to call?</p>
+                <a href={`tel:${gym.phone.replace(/[^\d+]/g, "")}`} className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="phone" className="h-4 w-4 shrink-0" />{gym.phone}</a>
+              </div>
+            )}
           </div>
         </div>
 
@@ -98,7 +106,7 @@ export default async function JoinPage({
               </div>
 
               <div className="mt-6">
-                <label htmlFor="email" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-paper/55">Email <span className="font-normal text-paper/30">(optional)</span></label>
+                <label htmlFor="email" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-paper/55">Email <span className="font-normal text-paper/50">(optional)</span></label>
                 <input id="email" name="email" type="email" autoComplete="email" maxLength={120} placeholder="you@example.com" className="field" />
               </div>
 
@@ -116,12 +124,12 @@ export default async function JoinPage({
               </div>
 
               <div className="mt-6">
-                <label htmlFor="message" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-paper/55">Your goal or question <span className="font-normal text-paper/30">(optional)</span></label>
+                <label htmlFor="message" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-paper/55">Your goal or question <span className="font-normal text-paper/50">(optional)</span></label>
                 <textarea id="message" name="message" rows={5} maxLength={1000} defaultValue={initialMessage} placeholder="Tell us about your goals, experience, preferred coach, or training schedule…" className="field" />
               </div>
 
-              <button type="submit" className="btn-gold mt-7 w-full py-4!">Send my inquiry <Icon name="arrow" className="h-4 w-4" /></button>
-              <p className="mt-4 text-center font-mono text-[8px] leading-5 tracking-[0.08em] text-paper/30">By submitting, you agree that our team may contact you about your inquiry. Your details stay private.</p>
+              <SubmitButton>Send my inquiry</SubmitButton>
+              <p className="mt-4 text-center text-[11px] leading-5 tracking-[0.02em] text-paper/50">By submitting, you agree that our team may contact you about your inquiry. Your details stay private.</p>
             </form>
           )}
         </Reveal>
