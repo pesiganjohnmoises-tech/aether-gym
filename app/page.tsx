@@ -7,6 +7,7 @@ import OpenStatus from "@/components/OpenStatus";
 import PageMotion from "@/components/PageMotion";
 import { hoursFor } from "@/lib/content";
 import { getContent } from "@/lib/content-store";
+import { mapEmbedLink, mapSearchLink, telLink } from "@/lib/links";
 import { buildGymJsonLd } from "@/lib/structured-data";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
@@ -59,10 +60,9 @@ export default async function Home() {
     ...coachingPackages.map((item) => Number(item.savings.replace(/[^\d.]/g, "")) || 0),
   );
   const planList = rates.map((rate) => `${rate.name} ${rate.price}`).join(", ");
-  const mapQuery = encodeURIComponent(`${gym.address}, Philippines`);
-  const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
-  const mapEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
-  const phoneHref = gym.phone ? `tel:${gym.phone.replace(/[^\d+]/g, "")}` : "";
+  const mapLink = mapSearchLink(gym.address);
+  const mapEmbed = mapEmbedLink(gym.address);
+  const phoneHref = gym.phone ? telLink(gym.phone) : "";
   const jsonLd = buildGymJsonLd(content, siteUrl);
   const hoursSummary = trainingHours.map((row) => `${row.days}: ${row.time}`).join(" · ");
   const faqs = [
@@ -113,41 +113,52 @@ export default async function Home() {
 
         <div className="site-container relative grid min-h-[calc(100svh-72px)] items-center gap-12 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-20 lg:pt-10">
           <div className="relative z-10 max-w-2xl">
-            <div data-hero-intro className="flex flex-wrap items-center gap-4">
+            <div className="hero-enter flex flex-wrap items-center gap-4">
               <p className="mono-label text-gold">Est. Tagudin // Ilocos Sur</p>
               <OpenStatus schedule={gym.schedule} className="xl:hidden" />
             </div>
-            <h1 data-hero-intro className="mt-6 font-display text-[clamp(4.2rem,8.8vw,8.2rem)] uppercase leading-[0.84] tracking-[0.005em]">
+            <h1 className="hero-enter hero-enter-delay-1 mt-6 font-display text-[clamp(4.2rem,8.8vw,8.2rem)] uppercase leading-[0.84] tracking-[0.005em]">
+              <span className="sr-only">Aether Gym in Tagudin, Ilocos Sur — </span>
               <span className="block text-paper">Forge</span>
               <span className="block text-stroke-white">Your</span>
               <span className="block text-gold-gradient">Strength.</span>
             </h1>
-            <p data-hero-intro className="mt-7 max-w-lg text-lg leading-8 text-paper/60">
+            <p className="hero-enter hero-enter-delay-2 mt-7 max-w-lg text-lg leading-8 text-paper/60">
               No egos. No shortcuts. Just the equipment, coaching, and community you need to become stronger than yesterday.
             </p>
-            <div data-hero-intro className="mt-9 flex flex-wrap gap-3">
+            <div className="hero-enter hero-enter-delay-3 mt-9 flex flex-wrap gap-3">
               <Link href="/join" className="btn-gold px-7! py-4!">
                 Start training <Icon name="arrow" className="h-4 w-4" />
               </Link>
               <Link href="/rates" className="btn-ghost px-7! py-4!">View rates</Link>
             </div>
-            <dl data-hero-intro className="mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
+            <dl className="hero-enter hero-enter-delay-3 mt-12 grid max-w-xl grid-cols-3 border-y border-white/10 py-5">
               <div className="border-r border-white/10 pr-3">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Walk-in</dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Walk-in</dt>
                 <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{walkIn.price}</dd>
               </div>
               <div className="border-r border-white/10 px-3 sm:px-6">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Student / mo</dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Student / mo</dt>
                 <dd className="mt-1 font-display text-2xl text-paper sm:text-3xl">{student.price}</dd>
               </div>
               <div className="pl-3 sm:pl-6">
-                <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Monthly</dt>
+                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Monthly</dt>
                 <dd className="mt-1 font-display text-2xl text-gold sm:text-3xl">{regular.price}</dd>
               </div>
             </dl>
+            <a
+              href={mapLink}
+              target="_blank"
+              rel="noreferrer"
+              className="hero-enter hero-enter-delay-3 mt-6 inline-flex items-start gap-2.5 text-sm leading-6 text-paper/70 transition-colors hover:text-gold"
+            >
+              <Icon name="location" className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+              <span>{gym.address}</span>
+              <Icon name="external" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            </a>
           </div>
 
-          <div data-hero-intro data-parallax-scope className="relative mx-auto h-[520px] w-full max-w-[600px] sm:h-[600px] lg:h-[min(680px,72vh)]">
+          <div data-parallax-scope className="hero-enter hero-enter-delay-2 relative mx-auto h-[520px] w-full max-w-[600px] sm:h-[600px] lg:h-[min(680px,72vh)]">
             <div className="absolute inset-x-6 top-6 bottom-0 border border-gold/25" />
             <div className="absolute -right-10 top-16 h-52 w-52 rounded-full bg-gold/15 blur-[90px]" />
             <Image
@@ -180,7 +191,7 @@ export default async function Home() {
                   <Icon name="bolt" className="h-4 w-4" /> Personal coaching
                 </div>
                 <p className="mt-2 font-heading text-xl font-semibold uppercase leading-tight">Your goals.<br />Your game plan.</p>
-                <Link href="/about#coaches" className="mt-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-paper/60 transition-colors hover:text-gold">
+                <Link href="/about#coaches" className="mt-1 inline-flex items-center gap-2 py-2 text-xs uppercase tracking-[0.15em] text-paper/60 transition-colors hover:text-gold">
                   Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -297,15 +308,15 @@ export default async function Home() {
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Walk-in</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Walk-in</p>
                   <p className="mt-1 font-display text-2xl text-paper">{walkIn.price}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Student / mo</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Student / mo</p>
                   <p className="mt-1 font-display text-2xl text-paper">{student.price}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-paper/60">Monthly</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-paper/60">Monthly</p>
                   <p className="mt-1 font-display text-2xl text-gold">{regular.price}</p>
                 </div>
               </div>
@@ -404,7 +415,7 @@ export default async function Home() {
             title={<>Simple rates.<br /><span className="text-gold">Serious results.</span></>}
             copy="Straightforward pricing with no hidden fees or sign-up charges."
             action={
-              <Link href="/rates" className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
+              <Link href="/rates" className="mt-2 inline-flex items-center gap-2 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
                 View all rates &amp; coaching <Icon name="arrow" className="h-3.5 w-3.5" />
               </Link>
             }
@@ -480,7 +491,7 @@ export default async function Home() {
             title={<>Train with people<br /><span className="text-gold">who care.</span></>}
             copy="Your program should fit you — not the other way around. Marvin and Joyce bring practical experience and a supportive approach to every session."
             action={
-              <Link href="/about#coaches" className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
+              <Link href="/about#coaches" className="mt-2 inline-flex items-center gap-2 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
                 Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
               </Link>
             }
@@ -639,7 +650,7 @@ export default async function Home() {
       </section>
 
       {/* 08 // Visit */}
-      <section id="contact" className="scroll-mt-20 border-b border-white/8 bg-ink-soft/40">
+      <section id="contact" data-hide-messenger className="scroll-mt-20 border-b border-white/8 bg-ink-soft/40">
         <div className="site-container grid gap-12 py-20 lg:grid-cols-[0.85fr_1.15fr] lg:items-stretch lg:py-28">
           <div>
             <p className="section-index" data-reveal><b>08</b> // Visit</p>

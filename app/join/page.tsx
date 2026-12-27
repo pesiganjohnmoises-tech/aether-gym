@@ -6,6 +6,7 @@ import { submitLead } from "@/lib/actions";
 import SubmitButton from "@/components/SubmitButton";
 import { getContent } from "@/lib/content-store";
 import { interestOptions } from "@/lib/interest-options";
+import { telLink } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: "Join Now",
@@ -55,16 +56,16 @@ export default async function JoinPage({
           <div className="mt-7 space-y-4 text-sm text-paper/45">
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer email?</p>
-              <a href={`mailto:${gym.email}`} className="mt-2 inline-flex items-center gap-2 break-all transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{gym.email}</a>
+              <a href={`mailto:${gym.email}`} className="mt-1 inline-flex items-center gap-2 break-all py-1.5 transition-colors hover:text-gold"><Icon name="mail" className="h-4 w-4 shrink-0" />{gym.email}</a>
             </div>
             <div>
               <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to chat?</p>
-              <a href={gym.messenger} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
+              <a href={gym.messenger} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-2 py-1.5 transition-colors hover:text-gold"><Icon name="messenger" className="h-4 w-4 shrink-0" />Message us on Messenger</a>
             </div>
             {gym.phone && (
               <div>
                 <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gold">Prefer to call?</p>
-                <a href={`tel:${gym.phone.replace(/[^\d+]/g, "")}`} className="mt-2 inline-flex items-center gap-2 transition-colors hover:text-gold"><Icon name="phone" className="h-4 w-4 shrink-0" />{gym.phone}</a>
+                <a href={telLink(gym.phone)} className="mt-1 inline-flex items-center gap-2 py-1.5 transition-colors hover:text-gold"><Icon name="phone" className="h-4 w-4 shrink-0" />{gym.phone}</a>
               </div>
             )}
           </div>

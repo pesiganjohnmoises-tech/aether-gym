@@ -269,8 +269,16 @@ html.lenis body {
   line-height: 1.2;
   text-transform: uppercase;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(189, 152, 84, 0.22);
-  transition: transform 250ms ease, box-shadow 250ms ease;
+  transition: transform 250ms ease, box-shadow 250ms ease, opacity 220ms ease, visibility 0s linear 0s;
   animation: fab-in 450ms cubic-bezier(0.2, 0.75, 0.25, 1) 350ms backwards;
+}
+
+.floating-messenger.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.96);
+  transition: transform 220ms ease, opacity 220ms ease, visibility 0s linear 220ms;
 }
 
 .floating-messenger::before {
@@ -340,6 +348,9 @@ html.lenis body {
 }
 
 .footer-link {
+  display: inline-block;
+  margin-inline: -0.35rem;
+  padding: 0.3rem 0.35rem;
   color: rgba(236, 232, 222, 0.55);
   transition: color 200ms ease, padding-left 200ms ease;
 }
@@ -425,13 +436,6 @@ textarea.field {
 
 .poster-details[open] .poster-chevron {
   transform: rotate(45deg);
-}
-
-/* Avoid a flash before the GSAP hero intro runs. */
-@media (prefers-reduced-motion: no-preference) {
-  .has-motion [data-hero-intro] {
-    opacity: 0;
-  }
 }
 
 @keyframes hero-enter {

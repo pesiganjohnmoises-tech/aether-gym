@@ -86,14 +86,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${anton.variable} ${oswald.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('has-motion');" }} />
-        <noscript>
-          <style>{"[data-hero-intro]{opacity:1!important}"}</style>
-        </noscript>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-4 focus:py-3 focus:font-heading focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.14em] focus:text-ink"
+        >
+          Skip to content
+        </a>
         <div className="grain-overlay" aria-hidden="true" />
         <SmoothScroll />
         <Nav schedule={gym.schedule} />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">{children}</main>
         <Footer gym={gym} />
         <MessengerButton href={gym.messenger} />
         <Analytics />

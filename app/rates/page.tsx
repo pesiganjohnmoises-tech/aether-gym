@@ -127,7 +127,7 @@ export default async function RatesPage() {
         </div>
       </section>
 
-      <section className="border-t border-white/8 bg-gold py-16 text-ink">
+      <section data-hide-messenger className="border-t border-white/8 bg-gold py-16 text-ink">
         <Reveal className="site-container flex flex-col gap-7 text-center">
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">No pressure. Just possibilities.</p>
           <h2 className="mx-auto max-w-4xl font-display text-5xl uppercase leading-[0.95] sm:text-7xl">Not sure where to start?<br />We&apos;ll help you choose.</h2>

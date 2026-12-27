@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import { hoursFor, type GymInfo } from "@/lib/content";
+import { mapSearchLink, telLink } from "@/lib/links";
 
 export default function Footer({ gym }: { gym: GymInfo }) {
   const trainingHours = hoursFor(gym.schedule);
-  const phoneHref = gym.phone ? `tel:${gym.phone.replace(/[^\d+]/g, "")}` : "";
+  const phoneHref = gym.phone ? telLink(gym.phone) : "";
+  const mapLink = mapSearchLink(gym.address);
 
   return (
     <footer className="relative overflow-hidden border-t border-white/8 bg-ink">
@@ -24,7 +26,7 @@ export default function Footer({ gym }: { gym: GymInfo }) {
 
         <div>
           <h2 className="footer-heading">Explore</h2>
-          <ul className="mt-5 space-y-3 text-sm">
+          <ul className="mt-5 space-y-1 text-sm">
             <li><Link href="/rates" className="footer-link">Rates &amp; coaching</Link></li>
             <li><Link href="/about#coaches" className="footer-link">Meet the coaches</Link></li>
             <li><Link href="/#faq" className="footer-link">FAQ</Link></li>
@@ -38,24 +40,24 @@ export default function Footer({ gym }: { gym: GymInfo }) {
         <div>
           <h2 className="footer-heading">Find your way here</h2>
           <div className="mt-5 space-y-4 text-sm text-paper/60">
-            <a href="https://www.google.com/maps/search/?api=1&query=PB+Building+Lacong+Tagudin+Ilocos+Sur" target="_blank" rel="noreferrer" className="flex gap-3 transition-colors hover:text-gold">
+            <a href={mapLink} target="_blank" rel="noreferrer" className="flex gap-3 py-1 transition-colors hover:text-gold">
               <Icon name="location" className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
               <span>{gym.address}</span>
             </a>
-            <a href={`mailto:${gym.email}`} className="flex items-center gap-3 transition-colors hover:text-gold">
+            <a href={`mailto:${gym.email}`} className="flex items-center gap-3 py-1 transition-colors hover:text-gold">
               <Icon name="mail" className="h-5 w-5 shrink-0 text-gold" />
               <span className="break-all">{gym.email}</span>
             </a>
             {gym.phone && (
-              <a href={phoneHref} className="flex items-center gap-3 transition-colors hover:text-gold">
+              <a href={phoneHref} className="flex items-center gap-3 py-1 transition-colors hover:text-gold">
                 <Icon name="phone" className="h-5 w-5 shrink-0 text-gold" />
                 <span>{gym.phone}</span>
               </a>
             )}
           </div>
           <div className="mt-6 flex gap-5 font-mono text-[10px] uppercase tracking-wider text-paper/50">
-            <Link href="/privacy" className="hover:text-gold">Privacy</Link>
-            <Link href="/terms" className="hover:text-gold">Terms</Link>
+            <Link href="/privacy" className="inline-block py-1.5 hover:text-gold">Privacy</Link>
+            <Link href="/terms" className="inline-block py-1.5 hover:text-gold">Terms</Link>
           </div>
         </div>
 

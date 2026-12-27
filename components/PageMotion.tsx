@@ -13,23 +13,6 @@ export default function PageMotion() {
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      const hero = gsap.utils.toArray<HTMLElement>("[data-hero-intro]");
-      if (hero.length) {
-        gsap.fromTo(
-          hero,
-          { y: 44, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.15,
-            stagger: 0.11,
-            ease: "power4.out",
-            delay: 0.1,
-            clearProps: "transform",
-          },
-        );
-      }
-
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
         gsap.from(Array.from(group.children), {
           y: 36,

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MENU_EVENT, type MenuEventDetail } from "@/lib/ui-events";
 
 export default function SmoothScroll() {
   const pathname = usePathname();
@@ -25,11 +26,18 @@ export default function SmoothScroll() {
     lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
+    const onMenuToggle = (event: Event) => {
+      const isOpen = (event as CustomEvent<MenuEventDetail>).detail?.open;
+      if (isOpen) lenis.stop();
+      else lenis.start();
+    };
+    window.addEventListener(MENU_EVENT, onMenuToggle);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      window.removeEventListener(MENU_EVENT, onMenuToggle);
       gsap.ticker.remove(raf);
       lenis.destroy();
       lenisRef.current = null;

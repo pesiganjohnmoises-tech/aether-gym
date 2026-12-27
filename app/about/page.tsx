@@ -111,7 +111,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-white/8 bg-gold text-ink">
+      <section data-hide-messenger className="border-t border-white/8 bg-gold text-ink">
         <div className="site-container flex flex-col gap-8 py-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
           <div><p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">Ready when you are</p><h2 className="mt-3 font-display text-5xl uppercase leading-none sm:text-6xl">Let&apos;s build your game plan.</h2><p className="mt-4 max-w-xl text-ink/70">Send an inquiry and our team will help you choose the right way to start at {gym.location}.</p></div>
           <Link href="/join" className="inline-flex min-h-14 shrink-0 items-center justify-center gap-3 border border-ink bg-ink px-8 py-4 text-sm font-semibold uppercase tracking-[0.14em] text-gold transition-transform hover:-translate-y-1">Get started <Icon name="arrow" /></Link>
