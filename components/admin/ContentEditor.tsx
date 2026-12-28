@@ -132,7 +132,7 @@ function CheckField({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 accent-[#d4b270]"
+        className="h-4 w-4 accent-[#c9a25a]"
       />
       {label}
     </label>

@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #060608;
-  --color-ink-soft: #0b0b0e;
-  --color-ink-raised: #0d0d11;
-  --color-line: rgba(236, 232, 222, 0.11);
-  --color-gold: #bd9854;
-  --color-gold-light: #d4b270;
-  --color-gold-deep: #8c6628;
-  --color-gold-dim: rgba(189, 152, 84, 0.55);
-  --color-paper: #ece8de;
+  --color-ink: #070707;
+  --color-ink-soft: #0b0b0b;
+  --color-ink-raised: #0d0d0d;
+  --color-line: rgba(244, 240, 232, 0.11);
+  --color-gold: #c9a25a;
+  --color-gold-light: #dbb166;
+  --color-gold-highlight: #f9e6b6;
+  --color-gold-deep: #9e7235;
+  --color-gold-dim: rgba(201, 162, 90, 0.55);
+  --color-paper: #f4f0e8;
+  --color-silver: #b4b8be;
 
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-heading: var(--font-oswald), system-ui, sans-serif;
@@ -27,7 +29,7 @@ html {
 body {
   overflow-x: clip;
   background:
-    radial-gradient(circle at 85% 0%, rgba(189, 152, 84, 0.06), transparent 28rem),
+    radial-gradient(circle at 85% 0%, rgba(201, 162, 90, 0.06), transparent 28rem),
     var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-heading);
@@ -79,15 +81,15 @@ html.lenis body {
 
 .arch-grid {
   background-image:
-    linear-gradient(to right, rgba(236, 232, 222, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 232, 222, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(244, 240, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 240, 232, 0.04) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
 .hero-grid {
   background-image:
-    linear-gradient(rgba(236, 232, 222, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(236, 232, 222, 0.03) 1px, transparent 1px);
+    linear-gradient(rgba(244, 240, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 240, 232, 0.03) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: linear-gradient(to bottom, black, transparent 90%);
 }
@@ -131,7 +133,7 @@ html.lenis body {
   letter-spacing: 0.24em;
   line-height: 1.5;
   text-transform: uppercase;
-  color: rgba(236, 232, 222, 0.55);
+  color: var(--color-silver);
 }
 
 .section-index::before {
@@ -156,16 +158,16 @@ html.lenis body {
 
 .text-stroke-white {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(236, 232, 222, 0.42);
+  -webkit-text-stroke: 1.5px rgba(244, 240, 232, 0.42);
 }
 
 .text-stroke-gold {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(189, 152, 84, 0.62);
+  -webkit-text-stroke: 1.5px rgba(201, 162, 90, 0.62);
 }
 
 .text-gold-gradient {
-  background: linear-gradient(135deg, #e2cb97 0%, #c39d58 48%, #97702f 100%);
+  background: linear-gradient(135deg, var(--color-gold-highlight) 0%, var(--color-gold-light) 48%, var(--color-gold-deep) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -185,7 +187,7 @@ html.lenis body {
 .section-copy {
   margin-top: 1.25rem;
   max-width: 38rem;
-  color: rgba(236, 232, 222, 0.6);
+  color: var(--color-silver);
   font-size: 1.05rem;
   line-height: 1.75;
 }
@@ -223,10 +225,10 @@ html.lenis body {
 }
 
 .btn-gold {
-  border: 1px solid rgba(212, 178, 112, 0.55);
-  background: linear-gradient(135deg, #dcc088 0%, #b68f4c 100%);
-  color: #09090b;
-  box-shadow: 0 8px 30px rgba(189, 152, 84, 0.14);
+  border: 1px solid rgba(249, 230, 182, 0.55);
+  background: linear-gradient(135deg, var(--color-gold-highlight) 0%, var(--color-gold-light) 48%, var(--color-gold) 100%);
+  color: var(--color-ink);
+  box-shadow: 0 8px 30px rgba(201, 162, 90, 0.16);
 }
 
 .btn-gold::before {
@@ -234,14 +236,14 @@ html.lenis body {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(110deg, #e6cd99, #d4b270);
+  background: linear-gradient(110deg, var(--color-gold-highlight), var(--color-gold-light));
   transform: translateX(-102%);
   transition: transform 350ms cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .btn-ghost {
-  border: 1px solid rgba(189, 152, 84, 0.42);
-  background: rgba(189, 152, 84, 0.035);
+  border: 1px solid rgba(201, 162, 90, 0.42);
+  background: rgba(201, 162, 90, 0.035);
   color: var(--color-gold-light);
 }
 
@@ -258,17 +260,17 @@ html.lenis body {
   padding: 0.4rem 1.15rem 0.4rem 0.4rem;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(212, 178, 112, 0.6);
+  border: 1px solid rgba(249, 230, 182, 0.6);
   border-radius: 999px;
-  background: linear-gradient(135deg, #dcc088 0%, #b68f4c 100%);
-  color: #09090b;
+  background: linear-gradient(135deg, var(--color-gold-highlight) 0%, var(--color-gold-light) 48%, var(--color-gold) 100%);
+  color: var(--color-ink);
   font-family: var(--font-heading);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.13em;
   line-height: 1.2;
   text-transform: uppercase;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(189, 152, 84, 0.22);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(201, 162, 90, 0.22);
   transition: transform 250ms ease, box-shadow 250ms ease, opacity 220ms ease, visibility 0s linear 0s;
   animation: fab-in 450ms cubic-bezier(0.2, 0.75, 0.25, 1) 350ms backwards;
 }
@@ -286,7 +288,7 @@ html.lenis body {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(110deg, #e6cd99, #d4b270);
+  background: linear-gradient(110deg, var(--color-gold-highlight), var(--color-gold-light));
   opacity: 0;
   transition: opacity 250ms ease;
 }
@@ -336,7 +338,7 @@ html.lenis body {
   height: 100%;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #8c6628 0%, #d4b270 55%, #bd9854 100%);
+  background: linear-gradient(90deg, var(--color-gold-highlight) 0%, var(--color-gold-light) 55%, var(--color-gold-deep) 100%);
 }
 
 .footer-heading {
@@ -351,16 +353,16 @@ html.lenis body {
   display: inline-block;
   margin-inline: -0.35rem;
   padding: 0.3rem 0.35rem;
-  color: rgba(236, 232, 222, 0.55);
+  color: var(--color-silver);
   transition: color 200ms ease, padding-left 200ms ease;
 }
 
 .field {
   width: 100%;
   min-height: 3.25rem;
-  border: 1px solid rgba(236, 232, 222, 0.13);
+  border: 1px solid rgba(244, 240, 232, 0.13);
   border-radius: 0.2rem;
-  background: #08080a;
+  background: var(--color-ink-soft);
   padding: 0.85rem 1rem;
   color: var(--color-paper);
   font-size: 0.95rem;
@@ -370,12 +372,12 @@ html.lenis body {
 .field:focus {
   outline: none;
   border-color: var(--color-gold);
-  background: #0d0d11;
-  box-shadow: 0 0 0 3px rgba(189, 152, 84, 0.12);
+  background: var(--color-ink-raised);
+  box-shadow: 0 0 0 3px rgba(201, 162, 90, 0.12);
 }
 
 .field::placeholder {
-  color: rgba(236, 232, 222, 0.3);
+  color: rgba(180, 184, 190, 0.55);
 }
 
 select.field option {
@@ -474,13 +476,13 @@ textarea.field {
 @media (hover: hover) {
   .interactive-card:hover {
     transform: translateY(-7px);
-    border-color: rgba(189, 152, 84, 0.42);
+    border-color: rgba(201, 162, 90, 0.42);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
   }
 
   .btn-gold:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 35px rgba(189, 152, 84, 0.28);
+    box-shadow: 0 12px 35px rgba(201, 162, 90, 0.28);
   }
 
   .btn-gold:hover::before { transform: translateX(0); }
@@ -488,12 +490,12 @@ textarea.field {
   .btn-ghost:hover {
     transform: translateY(-2px);
     border-color: var(--color-gold);
-    background: rgba(189, 152, 84, 0.1);
+    background: rgba(201, 162, 90, 0.1);
   }
 
   .floating-messenger:hover {
     transform: translateY(-2px);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 30px rgba(189, 152, 84, 0.32);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), 0 0 30px rgba(201, 162, 90, 0.32);
   }
 
   .floating-messenger:hover::before { opacity: 1; }

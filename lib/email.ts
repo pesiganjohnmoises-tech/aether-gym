@@ -125,14 +125,14 @@ export async function sendInquiryEmail(inquiry: InquiryEmail, gym: Pick<GymInfo,
   ].join("\n");
 
   const row = (label: string, value: string) =>
-    `<tr><td style="padding:10px 14px;border-bottom:1px solid #e7e2d8;font:600 11px/16px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#8a6d3b;white-space:nowrap;vertical-align:top;">${label}</td>` +
+    `<tr><td style="padding:10px 14px;border-bottom:1px solid #e7e2d8;font:600 11px/16px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#7a5727;white-space:nowrap;vertical-align:top;">${label}</td>` +
     `<td style="padding:10px 14px;border-bottom:1px solid #e7e2d8;font:15px/22px Arial,sans-serif;color:#1c1b19;">${escapeHtml(value)}</td></tr>`;
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f4f1ea;">
+<html><body style="margin:0;padding:24px;background:#f4f0e8;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e0d9c9;">
-    <tr><td style="padding:22px 24px;background:#0b0b0e;color:#ece8de;font:700 20px/26px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;">
-      ${escapeHtml(gym.name)} <span style="color:#d4b270;">· New inquiry</span>
+    <tr><td style="padding:22px 24px;background:#070707;color:#f4f0e8;font:700 20px/26px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;">
+      ${escapeHtml(gym.name)} <span style="color:#dbb166;">· New inquiry</span>
     </td></tr>
     <tr><td style="padding:18px 24px 4px;font:15px/23px Arial,sans-serif;color:#57534b;">
       Someone just sent an inquiry through the website. Reply directly to this email to contact them (if they left an email address), or call/text their mobile number.
@@ -146,10 +146,10 @@ export async function sendInquiryEmail(inquiry: InquiryEmail, gym: Pick<GymInfo,
         ${row("Received", received)}
       </table>
     </td></tr>
-    <tr><td style="padding:12px 24px 4px;font:600 11px/16px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#8a6d3b;">Message</td></tr>
+    <tr><td style="padding:12px 24px 4px;font:600 11px/16px Arial,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#7a5727;">Message</td></tr>
     <tr><td style="padding:4px 24px 20px;font:15px/24px Arial,sans-serif;color:#1c1b19;white-space:pre-wrap;">${escapeHtml(message)}</td></tr>
-    <tr><td style="padding:18px 24px;background:#faf8f3;border-top:1px solid #e7e2d8;font:13px/20px Arial,sans-serif;color:#57534b;">
-      <a href="${escapeHtml(adminLink)}" style="color:#8a6d3b;font-weight:bold;">Open the inquiries inbox</a>
+    <tr><td style="padding:18px 24px;background:#f4f0e8;border-top:1px solid #e7e2d8;font:13px/20px Arial,sans-serif;color:#57534b;">
+      <a href="${escapeHtml(adminLink)}" style="color:#7a5727;font-weight:bold;">Open the inquiries inbox</a>
       &nbsp;·&nbsp; ${escapeHtml(adminLink)}
     </td></tr>
   </table>
@@ -197,10 +197,10 @@ export async function sendTestEmail(gym: Pick<GymInfo, "name" | "email">): Promi
         `Sent at ${received}.`,
       ].join("\n"),
       html: `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#f4f1ea;">
+<html><body style="margin:0;padding:24px;background:#f4f0e8;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e0d9c9;">
-    <tr><td style="padding:22px 24px;background:#0b0b0e;color:#ece8de;font:700 20px/26px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;">
-      ${escapeHtml(gym.name)} <span style="color:#d4b270;">· Test email</span>
+    <tr><td style="padding:22px 24px;background:#070707;color:#f4f0e8;font:700 20px/26px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;">
+      ${escapeHtml(gym.name)} <span style="color:#dbb166;">· Test email</span>
     </td></tr>
     <tr><td style="padding:20px 24px;font:15px/24px Arial,sans-serif;color:#1c1b19;">
       This is a test email from the ${escapeHtml(gym.name)} admin panel. Inquiry notifications from the Join form will be delivered to this address.

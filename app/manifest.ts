@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Tagudin, Ilocos Sur's strength training community. Rates, coaching, hours, and directions.",
     start_url: "/",
     display: "standalone",
-    background_color: "#060608",
-    theme_color: "#060608",
+    background_color: "#070707",
+    theme_color: "#070707",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

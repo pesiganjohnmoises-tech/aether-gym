@@ -29,7 +29,7 @@ const spaceMono = Space_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#060608",
+  themeColor: "#070707",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
