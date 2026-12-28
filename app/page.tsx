@@ -5,7 +5,7 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import OpenStatus from "@/components/OpenStatus";
 import PageMotion from "@/components/PageMotion";
-import { hoursFor } from "@/lib/content";
+import { hoursFor, joinNames } from "@/lib/content";
 import { getContent } from "@/lib/content-store";
 import { mapEmbedLink, mapSearchLink, telLink } from "@/lib/links";
 import { buildGymJsonLd } from "@/lib/structured-data";
@@ -489,7 +489,7 @@ export default async function Home() {
             index="04"
             label="Coaches"
             title={<>Train with people<br /><span className="text-gold">who care.</span></>}
-            copy="Your program should fit you — not the other way around. Marvin and Joyce bring practical experience and a supportive approach to every session."
+            copy={`${joinNames(coaches.map((coach) => coach.name))} bring practical experience and a supportive approach to every session.`}
             action={
               <Link href="/about#coaches" className="mt-2 inline-flex items-center gap-2 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-gold-light">
                 Meet your coaches <Icon name="arrow" className="h-3.5 w-3.5" />
@@ -499,7 +499,7 @@ export default async function Home() {
 
           <div className="mt-12 grid gap-6 lg:grid-cols-2" data-reveal-group>
             {coaches.map((coach, index) => (
-              <article key={coach.name} className="group flex flex-col overflow-hidden border border-white/10 bg-ink sm:flex-row">
+              <article key={coach.name} className={`group flex flex-col overflow-hidden border border-white/10 bg-ink sm:flex-row ${coaches.length % 2 === 1 && index === coaches.length - 1 ? "lg:col-span-2 lg:mx-auto lg:w-[calc(50%_-_0.75rem)]" : ""}`}>
                 <div className="relative min-h-[360px] overflow-hidden bg-black sm:min-h-[460px] sm:w-[46%] sm:shrink-0">
                   <Image
                     src={coach.image}

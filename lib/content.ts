@@ -81,6 +81,7 @@ export type SiteContent = {
 export const COACH_IMAGES = [
   "/images/coach-marvin.webp",
   "/images/coach-joyce.webp",
+  "/images/coach-jericho.webp",
   "/images/hero-athlete.webp",
   "/images/dumbbell-rack.webp",
   "/images/plates-bw.webp",
@@ -190,18 +191,26 @@ export const COACHES: Coach[] = [
   {
     name: "Marvin",
     image: "/images/coach-marvin.webp",
-    gymYears: "3",
-    coachingYears: "1",
+    gymYears: "4",
+    coachingYears: "2",
     specialties: ["Weight Loss", "Muscle Building", "Strength Training", "Functional Training"],
     intro: "Build strength, master the fundamentals, and turn consistent work into visible progress.",
   },
   {
     name: "Joyce",
     image: "/images/coach-joyce.webp",
-    gymYears: "8",
-    coachingYears: "2",
+    gymYears: "9",
+    coachingYears: "3",
     specialties: ["Functional Training", "Weight Loss", "Strength Training"],
     intro: "Personalized, sustainable training in a supportive space where you can move with confidence.",
+  },
+  {
+    name: "Jericho",
+    image: "/images/coach-jericho.webp",
+    gymYears: "2",
+    coachingYears: "3",
+    specialties: ["Strength and Conditioning", "Hybrid Athletic Training", "Functional Training"],
+    intro: "With 2 years and 3 months of gym experience, Jericho focuses on strength and conditioning, hybrid athletic training, and functional training.",
   },
 ];
 
@@ -320,4 +329,11 @@ export function hoursFor(schedule: ScheduleDay[]): { days: string; time: string 
     }
   }
   return rows;
+}
+
+/** "Marvin", "Marvin and Joyce", "Marvin, Joyce, and Jericho" */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }

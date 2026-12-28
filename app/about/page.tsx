@@ -4,10 +4,11 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import { getContent } from "@/lib/content-store";
+import { joinNames } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About & Coaches",
-  description: "Meet Marvin and Joyce, the personal trainers at Aether Gym Tagudin, and discover a supportive community built for every lifter.",
+  description: "Meet the personal trainers at Aether Gym Tagudin — practical experience, focused specialties, and a supportive community built for every lifter.",
   alternates: { canonical: "/about" },
 };
 
@@ -17,12 +18,6 @@ const values = [
   { icon: "calendar", title: "Sustainable results", text: "Progress through consistent training, better habits, and the right guidance." },
   { icon: "users", title: "Supportive environment", text: "A friendly, motivating space where you can train with confidence." },
 ];
-
-function joinNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
-}
 
 export default async function AboutPage() {
   const { coaches, gym } = await getContent();

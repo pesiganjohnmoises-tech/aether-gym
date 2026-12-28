@@ -4,6 +4,7 @@ import Link from "next/link";
 import Icon from "@/components/Icon";
 import Reveal from "@/components/Reveal";
 import { getContent } from "@/lib/content-store";
+import { joinNames } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { rates, coachingSessions } = await getContent();
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RatesPage() {
-  const { rates, coachingSessions, coachingPackages } = await getContent();
+  const { rates, coachingSessions, coachingPackages, coaches } = await getContent();
 
   return (
     <>
@@ -67,7 +68,7 @@ export default async function RatesPage() {
           <Reveal>
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div><p className="kicker">Personal coaching</p><h2 className="section-title">Expert eyes.<br /><span className="text-gold">Better every session.</span></h2></div>
-              <p className="max-w-sm text-base leading-7 text-paper/50">Get a plan, refine your technique, and stay accountable with Marvin or Joyce.</p>
+              <p className="max-w-sm text-base leading-7 text-paper/50">Get a plan, refine your technique, and stay accountable with {joinNames(coaches.map((coach) => coach.name))}.</p>
             </div>
           </Reveal>
 
