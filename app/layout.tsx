@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Oswald, Space_Mono } from "next/font/google";
+import { Anton, Barlow, Space_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import MessengerButton from "@/components/MessengerButton";
-import SmoothScroll from "@/components/SmoothScroll";
 import { getContent } from "@/lib/content-store";
 import "./globals.css";
 
@@ -14,8 +13,8 @@ const anton = Anton({
   subsets: ["latin"],
 });
 
-const oswald = Oswald({
-  variable: "--font-oswald",
+const barlow = Barlow({
+  variable: "--font-barlow",
   weight: ["400", "500", "600", "700"],
   subsets: ["latin"],
 });
@@ -83,7 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${anton.variable} ${oswald.variable} ${spaceMono.variable} h-full antialiased`}
+      className={`${anton.variable} ${barlow.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <a
@@ -92,8 +91,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <div className="grain-overlay" aria-hidden="true" />
-        <SmoothScroll />
         <Nav schedule={gym.schedule} />
         <main id="main-content" className="flex-1">{children}</main>
         <Footer gym={gym} />

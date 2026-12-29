@@ -2,12 +2,12 @@
 
 Marketing site for Aether Gym (Tagudin, Ilocos Sur), built with Next.js 16 (App
 Router) + Tailwind CSS v4 + PostgreSQL (postgres.js). Designed to be lightweight:
-minimal client-side JS for navigation and scroll reveals, optimized local imagery,
-and fully static marketing pages.
+minimal client-side JS for navigation and the Messenger shortcut, optimized local
+imagery, and fully static marketing pages.
 
 ## Pages
 
-- `/` — home: coach-led hero, amenities, rates, coaches, protein shakes, testimonials, FAQ, map, hours, contact
+- `/` — home: real-coach hero, ways to train, the floor, coaches, rate comparison, Fuel Bar shakes, member quotes, visit details, FAQ
 - `/rates` — full membership and personal coaching rates (Student ₱800/mo, Regular ₱850/mo, Walk-in ₱70)
 - `/about` — story, training values, and coach profiles
 - `/join` — inquiry form → saves to the `leads` table and emails the gym

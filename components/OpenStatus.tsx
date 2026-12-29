@@ -67,7 +67,7 @@ export default function OpenStatus({
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/75 ${className}`}
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[13px] font-medium leading-none text-paper/75 ${className}`}
     >
       <span className="relative flex h-2 w-2">
         {status?.open && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />}

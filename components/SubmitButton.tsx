@@ -12,7 +12,7 @@ export default function SubmitButton({ children }: { children: ReactNode }) {
     <button
       type="submit"
       disabled={pending}
-      className="btn-gold mt-7 w-full py-4! disabled:cursor-wait disabled:opacity-70"
+      className="btn-dark mt-7 w-full py-4! disabled:cursor-wait disabled:opacity-70"
     >
       {pending ? (
         "Sending inquiry…"
