@@ -71,6 +71,38 @@ notifications** shows whether Gmail is configured on the live deployment, and
 **Send test email** sends a test message and reports the exact result (including
 Gmail login errors).
 
+## Staff ops app (`/ops`)
+
+The gym operations app (front desk, coaching, owner management) runs inside this
+project at `/ops` as an installable staff-only PWA. It replaces the Google Apps
+Script + Google Sheets app in `GymApp-GoogleAppScript/`.
+
+- **Login:** existing staff usernames/passwords were imported from the Sheet; new
+  accounts are created by the owner in `/ops/staff`. Roles: `owner`, `attendant`,
+  `coach`.
+- **Roles:** attendants get the desk (start/end shift, walk-ins, product sales,
+  memberships, staff expenses). Coaches get coaching sessions. Owners get
+  everything plus dashboard, members, sales corrections, coaching packages,
+  expenses, inventory, shifts, staff, reports, settings and activity log.
+- **Data:** all `ops_*` tables live in the same Postgres database
+  (`db/migrations/003_ops.sql`). The Google Sheet is no longer used at runtime.
+- **Install as an app:** open `/ops` on a phone and choose "Add to Home Screen"
+  (Android/Chrome) or Share → "Add to Home Screen" (iOS Safari). The app needs a
+  connection to save changes.
+- **RFID:** `ops_members.rfid_uid` is reserved (nullable, unique) for a future
+  time-in reader endpoint.
+
+Re-importing the Google Sheet (needs the Sheet shared read-only, or existing
+snapshots in `aethergym-files/sheet-export/` with `--offline`):
+
+```sh
+npm run db:migrate
+npm run db:import -- --replace
+```
+
+`--replace` truncates the `ops_*` tables before importing; the old Sheet is left
+untouched. The raw CSV snapshots are gitignored (personal data).
+
 ## Local development
 
 ```sh

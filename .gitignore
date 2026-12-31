@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon
+
+# ops app: Google Sheet export snapshots (personal data, never commit)
+aethergym-files/sheet-export/

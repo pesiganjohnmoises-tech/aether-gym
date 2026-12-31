@@ -1,0 +1,363 @@
+import { OpsError } from "./errors";
+import type { Db } from "./db";
+import { opsDb } from "./db";
+import {
+  audit,
+  getConfig,
+  getPlans,
+  MEMBER_PAY_METHODS,
+  recordPayment,
+  shiftIdFor,
+} from "./core";
+import {
+  dateStr,
+  daysBetween,
+  expiryFor,
+  id_,
+  manilaParts,
+  money,
+  num,
+  renewalStart,
+  str,
+  todayManila,
+  validDate,
+} from "./dates";
+import type { MemberStatus, MemberView, OpsUser, Plan } from "./types";
+import { activeCoaching } from "./coaching";
+
+export function cleanPhone(p: unknown): string {
+  return str(p).replace(/[\s-]/g, "");
+}
+
+export function memberView(m: any, today: string, soonDays: number): MemberView {
+  const expiryRaw = dateStr(m.expiry_date);
+  const expiry = validDate(expiryRaw) ? expiryRaw : "";
+  let status: MemberStatus;
+  let days: number | null = null;
+  if (str(m.status).toLowerCase() !== "active") {
+    status = "INACTIVE";
+  } else if (!expiry) {
+    status = "ACTIVE";
+  } else {
+    days = daysBetween(today, expiry);
+    status = days < 0 ? "EXPIRED" : days <= soonDays ? "EXPIRING_SOON" : "ACTIVE";
+  }
+  const joinDate = dateStr(m.join_date);
+  const start = dateStr(m.start_date) || joinDate;
+  return {
+    id: str(m.id),
+    name: str(m.name),
+    phone: str(m.phone),
+    plan: str(m.plan_name),
+    start,
+    expiry,
+    joinDate,
+    status,
+    days,
+    renewFrom: renewalStart(expiry, today),
+  };
+}
+
+export async function listMemberViews(sql: Db = opsDb(), today: string = todayManila()): Promise<MemberView[]> {
+  const cfg = await getConfig(sql);
+  const rows: any[] = await sql`SELECT * FROM ops_members ORDER BY created_at, id`;
+  return rows.filter((m) => str(m.id)).map((m) => memberView(m, today, cfg.expiringDays));
+}
+
+export function memberCounts(views: MemberView[]) {
+  const count = (s: MemberStatus) => views.filter((v) => v.status === s).length;
+  return {
+    active: count("ACTIVE") + count("EXPIRING_SOON"),
+    expiringSoon: count("EXPIRING_SOON"),
+    expired: count("EXPIRED"),
+    inactive: count("INACTIVE"),
+    total: views.length,
+  };
+}
+
+export function expiringList(views: MemberView[]): MemberView[] {
+  return views
+    .filter((v) => v.status === "EXPIRING_SOON" || (v.status === "EXPIRED" && v.days != null && v.days >= -7))
+    .sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
+}
+
+export async function searchMembers(query: string, sql: Db = opsDb()): Promise<MemberView[]> {
+  const q = str(query).toLowerCase();
+  if (q.length < 2) return [];
+  const views = await listMemberViews(sql);
+  return views
+    .filter((m) => m.name.toLowerCase().includes(q) || m.phone.includes(q) || m.id.toLowerCase().includes(q))
+    .slice(0, 15);
+}
+
+/** Read-only lookup for the desk. The owner also sees remaining coaching sessions. */
+export async function checkMembership(query: string, user: OpsUser, sql: Db = opsDb()) {
+  const members = await searchMembers(query, sql);
+  if (!members.length || user.role !== "owner") return members;
+  const remaining: Record<string, number> = {};
+  const active = await activeCoaching(sql);
+  active.forEach((c) => {
+    if (c.memberId) remaining[c.memberId] = (remaining[c.memberId] || 0) + c.remaining;
+  });
+  return members.map((m) => ({ ...m, coachingLeft: remaining[m.id] || 0 }));
+}
+
+function membershipPayment(user: OpsUser, req: any, plan: Plan): { method: string; amount: number } | null {
+  const method = str(req.method);
+  if (method === "none" && user.role === "owner") return null;
+  if (!MEMBER_PAY_METHODS.includes(method)) {
+    throw new OpsError("Please choose the mode of payment (Cash or GCash).");
+  }
+  if (!(plan.price > 0)) {
+    throw new OpsError(`The price for "${plan.name}" is not set yet. Ask the owner to set it in Settings.`);
+  }
+  return { method, amount: plan.price };
+}
+
+async function planCoaching(
+  sql: Db,
+  user: OpsUser,
+  shiftId: string,
+  member: { id: string; name: string },
+  plan: Plan,
+  pay: { method: string } | null,
+) {
+  if (!(plan.coaching > 0)) return null;
+  const mp = manilaParts();
+  const id = id_("COACH");
+  await sql`
+    INSERT INTO ops_coaching_packages (id, date, time, member_id, client_name, package_name,
+      sessions_total, sessions_used, coach, amount, method, staff_id, shift_id, status, notes,
+      last_used_at, price, expiry_date)
+    VALUES (${id}, ${mp.date}, ${mp.time}, ${member.id}, ${member.name}, ${`${plan.name} (membership)`},
+      ${plan.coaching}, 0, '', 0, ${pay ? pay.method : ""}, ${user.id}, ${shiftId}, 'ACTIVE',
+      ${`Included with ${plan.name} membership`}, NULL, 0, NULL)
+  `;
+  return { id, sessionsTotal: plan.coaching };
+}
+
+export async function addMember(user: OpsUser, req: any) {
+  const today = todayManila();
+  const name = str(req.name).replace(/\s+/g, " ");
+  const phone = cleanPhone(req.phone);
+  if (!name) throw new OpsError("Please enter the member's full name.");
+  if (phone.replace(/\D/g, "").length < 7) throw new OpsError("Please enter a valid phone number.");
+
+  const start = str(req.startDate) || today;
+  if (!validDate(start)) throw new OpsError("Please enter a valid start date.");
+  if (Math.abs(daysBetween(today, start)) > 366) throw new OpsError("The start date must be within a year of today.");
+
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+
+    const plans = await getPlans(false, t);
+    const plan = plans.find((p) => p.name === str(req.plan));
+    if (!plan) throw new OpsError("Please choose a membership plan.");
+
+    const dup: any[] = await t`
+      SELECT id FROM ops_members
+      WHERE regexp_replace(phone, '[[:space:]-]', '', 'g') = ${phone}
+      LIMIT 1
+    `;
+    if (dup.length) {
+      throw new OpsError("This phone number already belongs to a member. Search for them and tap Renew instead.");
+    }
+
+    const shiftId = await shiftIdFor(t, user);
+    const pay = membershipPayment(user, req, plan);
+    const memberId = id_("MEM");
+    const now = new Date();
+    const mp = manilaParts(now);
+    const expiry = expiryFor(start, plan.months);
+
+    await t`
+      INSERT INTO ops_members (id, name, phone, email, plan_name, join_date, status, notes,
+        created_at, updated_at, start_date, expiry_date)
+      VALUES (${memberId}, ${name}, ${phone}, ${str(req.email)}, ${plan.name}, ${mp.date}, 'active', '',
+        ${now}, ${now}, ${start}, ${expiry})
+    `;
+    if (pay) {
+      await recordPayment(t, user, shiftId, {
+        type: "MEMBERSHIP",
+        memberId,
+        memberName: name,
+        item: `${plan.name} (new)`,
+        amount: pay.amount,
+        method: pay.method,
+        refId: memberId,
+      });
+    }
+    const credit = await planCoaching(t, user, shiftId, { id: memberId, name }, plan, pay);
+    const payText = pay ? ` · paid ₱${money(pay.amount)} by ${pay.method}` : "";
+    const coachText = credit ? ` · +${credit.sessionsTotal} coaching sessions` : "";
+    await audit(
+      t,
+      user,
+      "MEMBER_ADDED",
+      "Member",
+      memberId,
+      `Added member ${name} (${plan.name}, until ${expiry})${payText}${coachText}`,
+    );
+    return { memberId, payment: pay, coachingAdded: credit ? credit.sessionsTotal : 0 };
+  });
+}
+
+export async function renewMember(user: OpsUser, req: any) {
+  const today = todayManila();
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const rows: any[] = await t`SELECT * FROM ops_members WHERE id = ${str(req.memberId)} FOR UPDATE`;
+    const m = rows[0];
+    if (!m) throw new OpsError("Member not found.");
+
+    const plans = await getPlans(false, t);
+    const plan = plans.find((p) => p.name === str(req.plan));
+    if (!plan) throw new OpsError("Please choose a membership plan.");
+
+    const start = str(req.startDate) || renewalStart(dateStr(m.expiry_date), today);
+    if (!validDate(start)) throw new OpsError("Please enter a valid start date.");
+    if (Math.abs(daysBetween(today, start)) > 400) throw new OpsError("The start date must be within a year of today.");
+
+    const shiftId = await shiftIdFor(t, user);
+    const pay = membershipPayment(user, req, plan);
+    const expiry = expiryFor(start, plan.months);
+    const before = {
+      plan: str(m.plan_name),
+      start: dateStr(m.start_date),
+      expiry: dateStr(m.expiry_date),
+      status: str(m.status),
+    };
+
+    await t`
+      UPDATE ops_members
+      SET plan_name = ${plan.name}, start_date = ${start}, expiry_date = ${expiry},
+          status = 'active', updated_at = now()
+      WHERE id = ${m.id}
+    `;
+    if (pay) {
+      await recordPayment(t, user, shiftId, {
+        type: "MEMBERSHIP",
+        memberId: String(m.id),
+        memberName: str(m.name),
+        item: `${plan.name} (renewal)`,
+        amount: pay.amount,
+        method: pay.method,
+        refId: String(m.id),
+      });
+    }
+    const credit = await planCoaching(t, user, shiftId, { id: String(m.id), name: str(m.name) }, plan, pay);
+    const payText = pay ? ` · paid ₱${money(pay.amount)} by ${pay.method}` : "";
+    const coachText = credit ? ` · +${credit.sessionsTotal} coaching sessions` : "";
+    await audit(
+      t,
+      user,
+      "MEMBER_RENEWED",
+      "Member",
+      String(m.id),
+      `Renewed ${str(m.name)}: ${plan.name}, ${start} to ${expiry}${payText}${coachText}`,
+      { before },
+      "Renewal",
+    );
+    return { memberId: String(m.id), payment: pay, coachingAdded: credit ? credit.sessionsTotal : 0 };
+  });
+}
+
+export async function deleteMember(user: OpsUser, req: any) {
+  const m = await getMemberRow(str(req.id));
+  if (!m) throw new OpsError("Member not found. It may already have been deleted.");
+  const reason = str(req.reason);
+  if (!reason) throw new OpsError("Please give a reason for deleting this member.");
+
+  const sql = opsDb();
+  await sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    await t`DELETE FROM ops_members WHERE id = ${m.id}`;
+    await audit(
+      t,
+      user,
+      "MEMBER_DELETED",
+      "Member",
+      str(m.id),
+      `Deleted member ${str(m.name)} (${str(m.plan_name) || "no plan"}, expiry ${dateStr(m.expiry_date) || "—"})`,
+      { member: m },
+      reason,
+    );
+  });
+  return { name: str(m.name) };
+}
+
+export async function updateMember(user: OpsUser, req: any) {
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const rows: any[] = await t`SELECT * FROM ops_members WHERE id = ${str(req.id)} FOR UPDATE`;
+    const m = rows[0];
+    if (!m) throw new OpsError("This member's subscription could not be updated. Member not found.");
+
+    const name = str(req.name).replace(/\s+/g, " ");
+    const phone = cleanPhone(req.phone);
+    const reason = str(req.reason);
+    if (!name) throw new OpsError("Please enter a name.");
+    if (phone.replace(/\D/g, "").length < 7) throw new OpsError("Please enter a valid phone number.");
+
+    const dup: any[] = await t`
+      SELECT id FROM ops_members
+      WHERE id <> ${String(m.id)} AND regexp_replace(phone, '[[:space:]-]', '', 'g') = ${phone}
+      LIMIT 1
+    `;
+    if (dup.length) throw new OpsError("This phone number already belongs to another member.");
+    if (!reason) throw new OpsError("Please choose a reason for the change.");
+
+    const planName = str(req.plan);
+    const plans = await getPlans(true, t);
+    const plan = plans.find((p) => p.name === planName);
+    if (!plan && planName !== str(m.plan_name)) throw new OpsError("Please choose a valid plan.");
+
+    const start = str(req.startDate);
+    if (!validDate(start)) throw new OpsError("Please enter a valid start date.");
+    let expiry = str(req.expiryDate);
+    if (!expiry && plan) expiry = expiryFor(start, plan.months);
+    if (!validDate(expiry)) throw new OpsError("Please enter a valid expiry date.");
+    if (expiry < start) throw new OpsError("The expiry date cannot be before the start date.");
+
+    const status = req.status === "inactive" ? "inactive" : "active";
+    const before = {
+      name: str(m.name),
+      phone: str(m.phone),
+      plan: str(m.plan_name),
+      start: dateStr(m.start_date),
+      expiry: dateStr(m.expiry_date),
+      status: str(m.status),
+    };
+    const after = { name, phone, plan: planName, start, expiry, status };
+    const changed = Object.keys(after).filter(
+      (k) => String((before as any)[k]) !== String((after as any)[k]),
+    );
+    if (!changed.length) throw new OpsError("Nothing was changed.");
+
+    await t`
+      UPDATE ops_members
+      SET name = ${name}, phone = ${phone}, plan_name = ${planName}, start_date = ${start},
+          expiry_date = ${expiry}, status = ${status}, updated_at = now()
+      WHERE id = ${m.id}
+    `;
+    await audit(
+      t,
+      user,
+      "MEMBER_UPDATED",
+      "Member",
+      String(m.id),
+      `${name}: ${changed.map((k) => `${k} ${(before as any)[k] || "—"} → ${(after as any)[k]}`).join(", ")}`,
+      { before, after },
+      reason,
+    );
+    return { memberId: String(m.id) };
+  });
+}
+
+export async function getMemberRow(id: string, sql: Db = opsDb()): Promise<any | null> {
+  const rows: any[] = await sql`SELECT * FROM ops_members WHERE id = ${id}`;
+  return rows[0] || null;
+}

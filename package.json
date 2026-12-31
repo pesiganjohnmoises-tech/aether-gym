@@ -6,8 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts tests/v2-home.test.mts",
-    "db:migrate": "node scripts/migrate.mjs"
+    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts tests/v2-home.test.mts tests/ops-dates.test.mts tests/ops-password.test.mts",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:import": "node --env-file=.env.local scripts/import-sheets.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.19.0",

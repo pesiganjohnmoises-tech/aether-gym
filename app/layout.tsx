@@ -3,6 +3,7 @@ import { Anton, Barlow, Space_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import V2Nav from "@/components/v2/V2Nav";
 import V2Footer from "@/components/v2/V2Footer";
+import SiteChrome from "@/components/SiteChrome";
 import { COACHING_SESSIONS, GYM, RATES } from "@/lib/content";
 import "./globals.css";
 import "./v2.css";
@@ -88,11 +89,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <V2Nav />
+        <SiteChrome nav={<V2Nav />} footer={<V2Footer gym={GYM} />} />
         <main id="main-content" className="flex-1">
           {children}
         </main>
-        <V2Footer gym={GYM} />
         <Analytics />
       </body>
     </html>
