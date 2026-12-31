@@ -29,7 +29,6 @@ export default function FloorShowcase({ zones }: { zones: FloorZone[] }) {
               fill
               sizes="(max-width: 899px) 92vw, 48vw"
               className="v2-floor__img"
-              preload={index === 0}
             />
           </figure>
         ))}

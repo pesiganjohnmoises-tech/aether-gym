@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 const links = [
   { href: "#floor", label: "The floor" },
@@ -18,6 +19,9 @@ export default function V2Nav() {
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
   const openRef = useRef(open);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+  const prefix = (pathname ?? "/") === "/" ? "" : "/";
   openRef.current = open;
 
   useEffect(() => {
@@ -58,13 +62,25 @@ export default function V2Nav() {
     const previousOverflow = root.style.overflow;
     const main = document.getElementById("main-content");
     const footer = document.querySelector(".v2-footer");
+    const skipLink = document.querySelector(".v2-skip");
 
     root.style.overflow = "hidden";
     main?.setAttribute("inert", "");
     footer?.setAttribute("inert", "");
+    skipLink?.setAttribute("inert", "");
+
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    if (desktop.matches) setOpen(false);
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        window.requestAnimationFrame(() => toggleRef.current?.focus());
+      }
     };
     window.addEventListener("keydown", onKey);
 
@@ -72,6 +88,8 @@ export default function V2Nav() {
       root.style.overflow = previousOverflow;
       main?.removeAttribute("inert");
       footer?.removeAttribute("inert");
+      skipLink?.removeAttribute("inert");
+      desktop.removeEventListener("change", closeOnDesktop);
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -80,10 +98,11 @@ export default function V2Nav() {
     <>
       <header
         className={`v2-nav${scrolled ? " is-solid" : ""}${hidden ? " is-hidden" : ""}${open ? " is-open" : ""}`}
+        inert={hidden && !open ? true : undefined}
       >
         <div className="v2-wrap v2-nav__inner">
           <a
-            href="#top"
+            href={`${prefix}#top`}
             className="v2-nav__brand"
             aria-label="Aether Gym — back to top"
             onClick={() => setOpen(false)}
@@ -104,17 +123,18 @@ export default function V2Nav() {
 
           <nav className="v2-nav__links" aria-label="Homepage sections">
             {links.map((link) => (
-              <a key={link.href} href={link.href} className="v2-nav__link">
+              <a key={link.href} href={`${prefix}${link.href}`} className="v2-nav__link">
                 {link.label}
               </a>
             ))}
           </nav>
 
           <div className="v2-nav__actions">
-            <a href="#visit" className="v2-btn v2-btn--gold v2-nav__cta">
+            <a href={`${prefix}#visit`} className="v2-btn v2-btn--gold v2-nav__cta">
               Start training
             </a>
             <button
+              ref={toggleRef}
               type="button"
               className="v2-nav__toggle"
               aria-label={open ? "Close navigation menu" : "Open navigation menu"}
@@ -140,7 +160,7 @@ export default function V2Nav() {
               {links.map((link, index) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={`${prefix}${link.href}`}
                   className="v2-mobile__link"
                   onClick={() => setOpen(false)}
                 >
@@ -149,7 +169,11 @@ export default function V2Nav() {
                 </a>
               ))}
             </div>
-            <a href="#visit" className="v2-btn v2-btn--gold v2-mobile__cta" onClick={() => setOpen(false)}>
+            <a
+              href={`${prefix}#visit`}
+              className="v2-btn v2-btn--gold v2-mobile__cta"
+              onClick={() => setOpen(false)}
+            >
               Start training
             </a>
             <p className="v2-mobile__note">Walk-ins welcome during open hours. No sign-up fees.</p>

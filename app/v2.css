@@ -484,7 +484,7 @@
 
 .v2-hero__parallax {
   position: absolute;
-  inset: -4% 0;
+  inset: -12% 0 0;
   transform: translate3d(0, var(--v2-hero-shift, 0px), 0);
   will-change: transform;
 }

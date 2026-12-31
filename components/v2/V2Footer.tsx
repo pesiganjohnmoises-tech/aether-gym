@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import { hoursFor, type GymInfo } from "@/lib/content";
 import { mapSearchLink, telLink } from "@/lib/links";
@@ -17,13 +20,14 @@ export default function V2Footer({ gym }: { gym: GymInfo }) {
   const trainingHours = hoursFor(gym.schedule);
   const mapLink = mapSearchLink(gym.address);
   const phoneHref = gym.phone ? telLink(gym.phone) : "";
+  const prefix = (usePathname() ?? "/") === "/" ? "" : "/";
 
   return (
     <footer className="v2-footer">
       <div className="v2-wrap">
         <div className="v2-footer__top">
           <div className="v2-footer__brand">
-            <a href="#top" className="v2-footer__brandlink" aria-label="Aether Gym — back to top">
+            <a href={`${prefix}#top`} className="v2-footer__brandlink" aria-label="Aether Gym — back to top">
               <Image
                 src="/images/aether-logo.webp"
                 alt=""
@@ -48,7 +52,7 @@ export default function V2Footer({ gym }: { gym: GymInfo }) {
             <ul>
               {explore.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href}>{item.label}</a>
+                  <a href={`${prefix}${item.href}`}>{item.label}</a>
                 </li>
               ))}
             </ul>

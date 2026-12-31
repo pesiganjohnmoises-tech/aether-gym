@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-4 focus:py-3 focus:font-heading focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.14em] focus:text-ink"
+          className="v2-skip sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-gold focus:px-4 focus:py-3 focus:font-heading focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.14em] focus:text-ink"
         >
           Skip to content
         </a>

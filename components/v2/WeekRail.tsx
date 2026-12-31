@@ -91,7 +91,13 @@ export default function WeekRail({ days }: { days: WeekDay[] }) {
   return (
     <div className="v2-week" ref={wrapRef}>
       <div className="v2-week__sticky">
-        <div className="v2-week__viewport" ref={viewRef} tabIndex={0} aria-label="Opening hours by day">
+        <div
+          className="v2-week__viewport"
+          ref={viewRef}
+          tabIndex={0}
+          role="group"
+          aria-label="Opening hours by day"
+        >
           <ol className="v2-week__track" ref={trackRef}>
             {days.map((item, index) => (
               <li key={item.day} className="v2-week__day">
