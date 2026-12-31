@@ -162,8 +162,37 @@ export async function getDashboard() {
   const t = todayManila();
   const weekR = rangeFor("week", undefined, undefined, t);
   const monthR = rangeFor("month", undefined, undefined, t);
-  const from = weekR.from < monthR.from ? weekR.from : monthR.from;
+  const yesterday = addDays(t, -1);
+  const sevenStart = addDays(t, -6);
+  let from = weekR.from < monthR.from ? weekR.from : monthR.from;
+  if (yesterday < from) from = yesterday;
+  if (sevenStart < from) from = sevenStart;
   const data = await loadFinance(from, sql);
+
+  // Last 7 days (oldest first) for the trend chart.
+  const dayMap: Record<string, { sales: number; expenses: number }> = {};
+  for (let d = sevenStart; d <= t; d = addDays(d, 1)) dayMap[d] = { sales: 0, expenses: 0 };
+  data.att
+    .filter((a) => a.member_id === WALK_IN && a.notes !== VOID)
+    .forEach((a) => {
+      const x = dayMap[a.date];
+      if (x) x.sales += a.fee;
+    });
+  data.sales.forEach((l) => {
+    const x = dayMap[l.date];
+    if (x) x.sales += l.total_price;
+  });
+  data.pays.forEach((p) => {
+    const x = dayMap[p.date];
+    if (x) x.sales += p.amount;
+  });
+  data.exps.forEach((e) => {
+    const x = dayMap[e.date];
+    if (x) x.expenses += e.amount;
+  });
+  const last7 = Object.keys(dayMap)
+    .sort()
+    .map((d) => ({ date: d, sales: money(dayMap[d].sales), expenses: money(dayMap[d].expenses) }));
   const views = await listMemberViews(sql, t);
   const names = await productNamesMap(sql);
   const staff = await staffNamesMap(sql);
@@ -200,8 +229,10 @@ export async function getDashboard() {
     date: t,
     monthLabel,
     today: publicTotals(totals(data, { from: t, to: t })),
+    yesterday: publicTotals(totals(data, { from: yesterday, to: yesterday })),
     week: publicTotals(totals(data, weekR)),
     month: publicTotals(totals(data, monthR)),
+    last7,
     membershipAttention: attention,
     expiringSoon: views
       .filter((v) => v.status === "EXPIRING_SOON")
