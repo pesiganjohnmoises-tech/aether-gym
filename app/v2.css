@@ -358,7 +358,7 @@
 
 .v2-mobile__note {
   margin: 1rem 0 0;
-  color: rgba(244, 240, 232, 0.55);
+  color: rgba(244, 240, 232, 0.62);
   font-size: 0.9rem;
   line-height: 1.6;
 }
@@ -564,7 +564,7 @@
 
 .v2-hero__unit {
   margin: 0.3rem 0 0;
-  color: rgba(244, 240, 232, 0.48);
+  color: rgba(244, 240, 232, 0.58);
   font-size: clamp(0.7rem, 1vw, 0.82rem);
   line-height: 1.4;
 }
@@ -1134,7 +1134,7 @@
   margin: 1rem 0 0;
   padding-top: 0.8rem;
   border-top: 1px solid var(--v2-rule);
-  color: rgba(244, 240, 232, 0.5);
+  color: rgba(244, 240, 232, 0.6);
   font-family: var(--font-mono), monospace;
   font-size: 0.62rem;
   line-height: 1.6;
@@ -1244,7 +1244,7 @@
 
 .v2-week__note {
   margin: 0.5rem 0 0;
-  color: rgba(11, 11, 10, 0.58);
+  color: rgba(11, 11, 10, 0.7);
   font-size: 0.84rem;
   line-height: 1.5;
 }
@@ -1625,7 +1625,7 @@
 
 .v2-quote__side figcaption {
   margin-top: 0.8rem;
-  color: rgba(244, 240, 232, 0.5);
+  color: rgba(244, 240, 232, 0.58);
   font-size: 0.8rem;
   line-height: 1.5;
   letter-spacing: 0.02em;
@@ -1922,7 +1922,7 @@
   gap: 0.1rem;
   padding-bottom: 0.55rem;
   border-bottom: 1px solid rgba(244, 240, 232, 0.08);
-  color: rgba(244, 240, 232, 0.52);
+  color: rgba(244, 240, 232, 0.6);
   font-size: 0.85rem;
   line-height: 1.55;
 }
@@ -1932,7 +1932,7 @@
 }
 
 .v2-footer__hours li span.is-closed {
-  color: rgba(244, 240, 232, 0.5);
+  color: rgba(244, 240, 232, 0.58);
 }
 
 .v2-footer__bottom {
@@ -1944,7 +1944,7 @@
   margin-top: clamp(2.5rem, 5vw, 3.75rem);
   padding-top: 1.35rem;
   border-top: 1px solid var(--color-line);
-  color: rgba(244, 240, 232, 0.46);
+  color: rgba(244, 240, 232, 0.6);
   font-size: 0.8rem;
   line-height: 1.6;
 }
