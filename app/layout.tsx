@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Barlow, Space_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
-import MessengerButton from "@/components/MessengerButton";
-import { getContent } from "@/lib/content-store";
+import V2Nav from "@/components/v2/V2Nav";
+import V2Footer from "@/components/v2/V2Footer";
+import { COACHING_SESSIONS, GYM, RATES } from "@/lib/content";
 import "./globals.css";
+import "./v2.css";
 
 const anton = Anton({
   variable: "--font-anton",
@@ -28,19 +28,18 @@ const spaceMono = Space_Mono({
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#070707",
+  themeColor: "#0b0b0a",
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { gym, rates, coachingSessions } = await getContent();
-  const city = gym.location.split(",")[0].trim();
-  const brand = `${gym.name} ${city}`;
-  const title = `${brand} — ${gym.tagline}`;
-  const plans = rates.map((rate) => `${rate.name} ${rate.price}`).join(", ");
-  const coachingFrom = coachingSessions[0]?.price ?? "";
-  const description = `${gym.name} is ${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}. Forge your strength with us.`;
+export function generateMetadata(): Metadata {
+  const city = GYM.location.split(",")[0].trim();
+  const brand = `${GYM.name} ${city}`;
+  const title = `${brand} — ${GYM.tagline}`;
+  const plans = RATES.map((rate) => `${rate.name} ${rate.price}`).join(", ");
+  const coachingFrom = COACHING_SESSIONS[0]?.price ?? "";
+  const description = `${GYM.name} is ${GYM.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}. Forge your strength with us.`;
   const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
-  const shortDescription = `${gym.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}.`;
+  const shortDescription = `${GYM.location}'s strength training community. ${plans}, personal coaching from ${coachingFrom}.`;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -75,9 +74,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { gym } = await getContent();
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
@@ -91,10 +88,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to content
         </a>
-        <Nav schedule={gym.schedule} />
-        <main id="main-content" className="flex-1">{children}</main>
-        <Footer gym={gym} />
-        <MessengerButton href={gym.messenger} />
+        <V2Nav />
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <V2Footer gym={GYM} />
         <Analytics />
       </body>
     </html>
