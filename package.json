@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts",
+    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts tests/v2-home.test.mts",
     "db:migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
