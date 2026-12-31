@@ -103,6 +103,13 @@ npm run db:import -- --replace
 `--replace` truncates the `ops_*` tables before importing; the old Sheet is left
 untouched. The raw CSV snapshots are gitignored (personal data).
 
+On a brand-new/empty database (for example a preview branch) there are no staff
+accounts yet. Create the first owner before logging in:
+
+```sh
+npm run ops:bootstrap -- "Owner Name" ownername "a-strong-password"
+```
+
 ## Local development
 
 ```sh

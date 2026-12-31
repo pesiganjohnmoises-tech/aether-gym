@@ -39,13 +39,7 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
   if (tab === "categories") params.set("tab", "categories");
   const filterQuery = params.toString();
   const basePath = `/ops/expenses${filterQuery ? `?${filterQuery}` : ""}`;
-  const editLink = (id: string) => {
-    const p = new URLSearchParams(filterQuery || (tab === "categories" ? "tab=categories" : ""));
-    if (!p.has("period") && !p.has("from")) p.set("showVoid", "1");
-    p.set("edit", id);
-    return `/ops/expenses?${p.toString()}`;
-  };
-  const editExpense = editId ? data.expenses.find((e) => e.id === editId) || null : null;
+  const catReturn = "/ops/expenses?tab=categories";
 
   const catView = first(sp.cat);
   let catData: Awaited<ReturnType<typeof staffCategoryExpenses>> | null = null;
@@ -57,9 +51,113 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
       catError = "Staff expense category not found.";
     }
   }
+  const catViewPath = catData
+    ? `/ops/expenses?tab=categories&cat=${encodeURIComponent(catData.category.id)}`
+    : catReturn;
+
+  // Resolve the edit target from whichever list is on screen (category view uses all dates).
+  let editExpense = editId ? data.expenses.find((e) => e.id === editId) || null : null;
+  if (!editExpense && editId && catData) {
+    editExpense = catData.data.expenses.find((e) => e.id === editId) || null;
+  }
+  const editReturn = tab === "categories" ? catViewPath : basePath;
+  const editLink = (id: string) => {
+    const p = new URLSearchParams(filterQuery || (tab === "categories" ? "tab=categories" : ""));
+    if (!p.has("period") && !p.has("from") && tab === "expenses") p.set("showVoid", "1");
+    if (tab === "categories" && catView) p.set("cat", catView);
+    p.set("edit", id);
+    return `/ops/expenses?${p.toString()}`;
+  };
+
   const editCatId = first(sp.editcat);
   const editCat = editCatId ? cats.find((c) => c.id === editCatId) || null : null;
-  const catReturn = "/ops/expenses?tab=categories";
+
+  const editCard = editExpense ? (
+    <div className="ops-card mb-3">
+      <div className="ops-card-title">
+        <h2>Edit expense · {editExpense.description}</h2>
+        <Link href={editReturn} className="ops-btn ops-btn-sm">
+          Close
+        </Link>
+      </div>
+      <p className="ops-muted mb-2">
+        Added by {editExpense.createdBy || "—"}
+        {editExpense.updatedBy ? ` · last changed by ${editExpense.updatedBy}` : ""}
+        {editExpense.updatedAt ? ` (${editExpense.updatedAt})` : ""}
+      </p>
+      <form action={saveExpenseAction}>
+        <input type="hidden" name="_return" value={editReturn} />
+        <input type="hidden" name="id" value={editExpense.id} />
+        <div className="ops-form-row">
+          <label className="ops-field">
+            <span className="ops-label">Date</span>
+            <input className="ops-input" type="date" name="date" defaultValue={editExpense.date} required />
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Category</span>
+            <select className="ops-select" name="category" defaultValue={editExpense.category} required>
+              {Array.from(new Set([editExpense.category, ...data.categories])).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Description</span>
+            <input className="ops-input" name="description" defaultValue={editExpense.description} required />
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Amount</span>
+            <input
+              className="ops-input"
+              type="number"
+              name="amount"
+              min="0"
+              step="0.01"
+              defaultValue={editExpense.amount}
+              required
+            />
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Method</span>
+            <select className="ops-select" name="method" defaultValue={editExpense.method}>
+              {data.paymentMethods.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Notes</span>
+            <input className="ops-input" name="notes" defaultValue={editExpense.notes} />
+          </label>
+          <label className="ops-field">
+            <span className="ops-label">Reason for change</span>
+            <input className="ops-input" name="reason" required />
+          </label>
+        </div>
+        <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+          Save changes
+        </button>
+      </form>
+      {editExpense.status !== "VOID" ? (
+        <form action={saveExpenseAction} className="ops-inline ops-subsection">
+          <input type="hidden" name="_return" value={editReturn} />
+          <input type="hidden" name="id" value={editExpense.id} />
+          <input type="hidden" name="void" value="true" />
+          <label className="ops-field">
+            <span className="ops-label">Reason for voiding</span>
+            <input className="ops-input" name="reason" required />
+          </label>
+          <button type="submit" className="ops-btn ops-btn-danger">
+            Void expense
+          </button>
+        </form>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <OpsShell user={user} active="expenses" msg={msg} error={error}>
@@ -132,87 +230,7 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
             </div>
           </form>
 
-          {editExpense ? (
-            <div className="ops-card mb-3">
-              <div className="ops-card-title">
-                <h2>Edit expense · {editExpense.description}</h2>
-                <Link href={editLink("")} className="ops-btn ops-btn-sm">
-                  Close
-                </Link>
-              </div>
-              <form action={saveExpenseAction}>
-                <input type="hidden" name="_return" value={basePath} />
-                <input type="hidden" name="id" value={editExpense.id} />
-                <div className="ops-form-row">
-                  <label className="ops-field">
-                    <span className="ops-label">Date</span>
-                    <input className="ops-input" type="date" name="date" defaultValue={editExpense.date} required />
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Category</span>
-                    <select className="ops-select" name="category" defaultValue={editExpense.category} required>
-                      {Array.from(new Set([editExpense.category, ...data.categories])).map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Description</span>
-                    <input className="ops-input" name="description" defaultValue={editExpense.description} required />
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Amount</span>
-                    <input
-                      className="ops-input"
-                      type="number"
-                      name="amount"
-                      min="0"
-                      step="0.01"
-                      defaultValue={editExpense.amount}
-                      required
-                    />
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Method</span>
-                    <select className="ops-select" name="method" defaultValue={editExpense.method}>
-                      {data.paymentMethods.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Notes</span>
-                    <input className="ops-input" name="notes" defaultValue={editExpense.notes} />
-                  </label>
-                  <label className="ops-field">
-                    <span className="ops-label">Reason for change</span>
-                    <input className="ops-input" name="reason" required />
-                  </label>
-                </div>
-                <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
-                  Save changes
-                </button>
-              </form>
-              {editExpense.status !== "VOID" ? (
-                <form action={saveExpenseAction} className="ops-inline ops-subsection">
-                  <input type="hidden" name="_return" value={basePath} />
-                  <input type="hidden" name="id" value={editExpense.id} />
-                  <input type="hidden" name="void" value="true" />
-                  <label className="ops-field">
-                    <span className="ops-label">Reason for voiding</span>
-                    <input className="ops-input" name="reason" required />
-                  </label>
-                  <button type="submit" className="ops-btn ops-btn-danger">
-                    Void expense
-                  </button>
-                </form>
-              ) : null}
-            </div>
-          ) : null}
+          {editCard}
 
           <details className="ops-card ops-details mb-3">
             <summary>Add expense</summary>
@@ -333,16 +351,26 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
       ) : (
         <>
           {catError ? <p className="ops-notice ops-notice-err">{catError}</p> : null}
+          {editCard}
           {catData ? (
             <div className="ops-card mb-3">
               <div className="ops-card-title">
                 <h2>
-                  {catData.category.name} · {peso(catData.data.total)}
+                  {catData.category.name} · {peso(catData.data.total)}{" "}
+                  <Pill tone={catData.category.active ? "ok" : "muted"}>
+                    {catData.category.active ? "Active" : "Inactive"}
+                  </Pill>
                 </h2>
-                <Link href={catReturn} className="ops-btn ops-btn-sm">
-                  Close
-                </Link>
+                <div className="ops-actions">
+                  <Link href={`/ops/expenses?tab=categories&editcat=${encodeURIComponent(catData.category.id)}`} className="ops-btn ops-btn-sm">
+                    Edit category
+                  </Link>
+                  <Link href={catReturn} className="ops-btn ops-btn-sm">
+                    Back to categories
+                  </Link>
+                </div>
               </div>
+              <p className="ops-muted mb-2">Total expenses (all dates, excluding void)</p>
               {catData.data.expenses.length ? (
                 <div className="ops-table-wrap">
                   <table className="ops-table">
@@ -354,17 +382,28 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
                         <th>Method</th>
                         <th>Status</th>
                         <th>Recorded by</th>
+                        <th />
                       </tr>
                     </thead>
                     <tbody>
                       {catData.data.expenses.map((e) => (
                         <tr key={e.id} className={e.status === "VOID" ? "ops-row-void" : undefined}>
                           <td className="ops-nowrap">{shortDate(e.date)}</td>
-                          <td>{e.description}</td>
+                          <td>
+                            {e.description}
+                            {e.notes ? <div className="ops-muted">{e.notes}</div> : null}
+                          </td>
                           <td className="ops-num">{peso(e.amount)}</td>
                           <td>{e.method}</td>
                           <td>{e.status}</td>
                           <td>{e.createdBy || "—"}</td>
+                          <td className="ops-num">
+                            {e.status !== "VOID" ? (
+                              <Link href={editLink(e.id)} className="ops-btn ops-btn-sm">
+                                Edit
+                              </Link>
+                            ) : null}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -373,6 +412,46 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
               ) : (
                 <Empty>No expenses under this category yet.</Empty>
               )}
+              {catData.category.active ? (
+                <details className="ops-details ops-subsection">
+                  <summary>Add expense under {catData.category.name}</summary>
+                  <form action={saveExpenseAction} className="ops-details-body">
+                    <input type="hidden" name="_return" value={catViewPath} />
+                    <input type="hidden" name="category" value={catData.category.name} />
+                    <div className="ops-form-row">
+                      <label className="ops-field">
+                        <span className="ops-label">Date</span>
+                        <input className="ops-input" type="date" name="date" defaultValue={today} required />
+                      </label>
+                      <label className="ops-field">
+                        <span className="ops-label">Description</span>
+                        <input className="ops-input" name="description" required />
+                      </label>
+                      <label className="ops-field">
+                        <span className="ops-label">Amount</span>
+                        <input className="ops-input" type="number" name="amount" min="0" step="0.01" required inputMode="decimal" />
+                      </label>
+                      <label className="ops-field">
+                        <span className="ops-label">Method</span>
+                        <select className="ops-select" name="method" defaultValue="Cash">
+                          {data.paymentMethods.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="ops-field">
+                        <span className="ops-label">Notes</span>
+                        <input className="ops-input" name="notes" />
+                      </label>
+                    </div>
+                    <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+                      Save expense
+                    </button>
+                  </form>
+                </details>
+              ) : null}
             </div>
           ) : null}
 
@@ -380,13 +459,17 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
             <div className="ops-card-title">
               <h2>{editCat ? `Edit category · ${editCat.name}` : "Add staff expense category"}</h2>
               {editCat ? (
-                <Link href={catReturn} className="ops-btn ops-btn-sm">
+                <Link href={`/ops/expenses?tab=categories&cat=${encodeURIComponent(editCat.id)}`} className="ops-btn ops-btn-sm">
                   Cancel edit
                 </Link>
               ) : null}
             </div>
             <form action={saveStaffExpenseCategoryAction}>
-              <input type="hidden" name="_return" value={catReturn} />
+              <input
+                type="hidden"
+                name="_return"
+                value={editCat ? `/ops/expenses?tab=categories&cat=${encodeURIComponent(editCat.id)}` : catReturn}
+              />
               {editCat ? <input type="hidden" name="id" value={editCat.id} /> : null}
               <div className="ops-form-row">
                 <label className="ops-field">
@@ -423,7 +506,7 @@ export default async function ExpensesPage({ searchParams }: OpsPageProps) {
                   </div>
                   <div className="ops-actions">
                     <Link href={`/ops/expenses?tab=categories&cat=${encodeURIComponent(c.id)}`} className="ops-btn ops-btn-sm">
-                      Expenses
+                      View / add
                     </Link>
                     <Link href={`/ops/expenses?tab=categories&editcat=${encodeURIComponent(c.id)}`} className="ops-btn ops-btn-sm">
                       Edit

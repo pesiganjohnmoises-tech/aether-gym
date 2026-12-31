@@ -4,7 +4,12 @@ export function first(v: string | string[] | undefined): string {
 
 export function peso(n: number): string {
   const v = Number.isFinite(n) ? n : 0;
-  return "₱" + v.toLocaleString("en-PH", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+  const abs = Math.abs(v);
+  return (
+    (v < 0 ? "-" : "") +
+    "₱" +
+    abs.toLocaleString("en-PH", { minimumFractionDigits: Number.isInteger(abs) ? 0 : 2, maximumFractionDigits: 2 })
+  );
 }
 
 export function shortDate(s: string): string {

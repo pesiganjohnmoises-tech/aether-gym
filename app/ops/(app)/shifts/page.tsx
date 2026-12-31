@@ -127,6 +127,12 @@ export default async function ShiftsPage({ searchParams }: OpsPageProps) {
             {detail.start} → {detail.end || "open"} · {detail.hoursOpen}h open
             {detail.notes ? ` · ${detail.notes}` : ""}
           </p>
+          {detail.status === "CLOSED" && Math.abs(detail.live.expectedCash - detail.expected) >= 0.01 ? (
+            <p className="ops-form-note mb-2">
+              Figures changed after submission (owner corrections, or a shift from before this update). Expected at
+              submission was {peso(detail.expected)}; live expected is {peso(detail.live.expectedCash)}.
+            </p>
+          ) : null}
           <div className="ops-grid">
             <Stat label="Walk-ins" value={detail.walkIns} sub={peso(detail.live.walkInSales)} />
             <Stat label="Product sales" value={peso(detail.live.productSales)} sub={`${detail.itemsSold} items`} />
@@ -139,8 +145,18 @@ export default async function ShiftsPage({ searchParams }: OpsPageProps) {
             <Stat label="Counted" value={detail.actual == null ? "—" : peso(detail.actual)} />
             <Stat
               label="Difference"
-              value={detail.difference == null ? "—" : peso(detail.difference)}
-              sub={detail.difference != null && Math.abs(detail.difference) >= 1 ? "check drawer" : undefined}
+              value={
+                detail.difference == null
+                  ? "—"
+                  : `${detail.difference > 0 ? "+" : ""}${peso(detail.difference)}`
+              }
+              sub={
+                detail.difference != null && Math.abs(detail.difference) >= 1
+                  ? detail.difference < 0
+                    ? "short — check drawer"
+                    : "over — check drawer"
+                  : undefined
+              }
             />
           </div>
           {detail.status === "OPEN" ? (
@@ -295,7 +311,15 @@ export default async function ShiftsPage({ searchParams }: OpsPageProps) {
                     <td className="ops-num">{peso(s.expected)}</td>
                     <td className="ops-num">{s.actual == null ? "—" : peso(s.actual)}</td>
                     <td className="ops-num">
-                      {s.difference == null ? "—" : Math.abs(s.difference) >= 1 ? <Pill tone="err">{peso(s.difference)}</Pill> : peso(0)}
+                      {s.difference == null ? (
+                        "—"
+                      ) : Math.abs(s.difference) < 1 ? (
+                        peso(0)
+                      ) : (
+                        <Pill tone={s.difference < 0 ? "err" : "warn"}>
+                          {s.difference > 0 ? `+${peso(s.difference)}` : peso(s.difference)}
+                        </Pill>
+                      )}
                     </td>
                     <td>
                       <Pill tone={s.status === "OPEN" ? (s.long ? "err" : "warn") : "muted"}>

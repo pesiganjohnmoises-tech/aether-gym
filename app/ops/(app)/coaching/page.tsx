@@ -1,14 +1,15 @@
 import { connection } from "next/server";
 import Link from "next/link";
 import OpsShell from "@/components/ops/OpsShell";
-import { Empty, Pill } from "@/components/ops/bits";
+import { Empty, Pill, Stat } from "@/components/ops/bits";
+import AddPackageForm from "@/components/ops/AddPackageForm";
 import { requireRole } from "@/lib/ops/auth";
 import { coachingDetail, coachingMember, listCoaching } from "@/lib/ops/coaching";
 import { listMemberViews } from "@/lib/ops/members";
-import { todayManila } from "@/lib/ops/dates";
+import { money, todayManila } from "@/lib/ops/dates";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import {
-  addCoachingPackageAction,
+  addCoachingSessionAction,
   coachingPaymentAction,
   updateCoachingPackageAction,
 } from "@/lib/ops/actions";
@@ -39,10 +40,21 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
   const status = first(sp.status).toUpperCase();
   const packageId = first(sp.package);
   const memberId = first(sp.member);
+  const q = first(sp.q).trim();
+  const qLower = q.toLowerCase();
   const today = todayManila();
 
   const [data, members] = await Promise.all([listCoaching({ status }), listMemberViews()]);
   const sortedMembers = members.slice().sort((a, b) => a.name.localeCompare(b.name));
+  const packages = qLower
+    ? data.packages.filter(
+        (p) => p.client.toLowerCase().includes(qLower) || p.coach.toLowerCase().includes(qLower),
+      )
+    : data.packages;
+  const balances = qLower ? data.balances.filter((b) => b.member.toLowerCase().includes(qLower)) : data.balances;
+  const withSessions = data.balances.filter((b) => b.remaining > 0);
+  const owing = data.balances.filter((b) => b.balance > 0);
+  const totalBalanceDue = money(owing.reduce((s, b) => s + b.balance, 0));
 
   let detail: (CoachingView & {
     staff: string;
@@ -75,33 +87,66 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
   const withQuery = (params: Record<string, string>) => {
     const p = new URLSearchParams();
     if (status) p.set("status", status);
+    if (q) p.set("q", q);
     for (const [k, v] of Object.entries(params)) if (v) p.set(k, v);
     const s = p.toString();
     return `/ops/coaching${s ? `?${s}` : ""}`;
   };
   const returnPath = packageId ? withQuery({ package: packageId }) : basePath;
   const coachOptions = detail ? Array.from(new Set([...detail.coaches, detail.coach].filter(Boolean))) : data.coaches;
+  const detailEarlier = detail
+    ? money(detail.paid - detail.payments.reduce((s, p) => s + p.amount, 0))
+    : 0;
+  const memberEarlier = memberView
+    ? money(memberView.totals.paid - memberView.payments.reduce((s, p) => s + p.amount, 0))
+    : 0;
 
   return (
     <OpsShell user={user} active="coaching" msg={msg} error={error}>
       <div className="ops-head">
         <div>
           <h1 className="ops-h1">Coaching</h1>
-          <p className="ops-sub">{data.packages.length} packages shown · balances updated live</p>
+          <p className="ops-sub">{packages.length} packages shown · balances updated live</p>
         </div>
+      </div>
+
+      <div className="ops-grid mb-3">
+        <Stat label="Members with coaching" value={withSessions.length} sub="Active packages with sessions left" />
+        <Stat label="Sessions remaining" value={withSessions.reduce((s, b) => s + b.remaining, 0)} />
+        <Stat
+          label="Balance due"
+          value={peso(totalBalanceDue)}
+          sub={owing.length ? `${owing.length} member${owing.length === 1 ? "" : "s"} still owe` : "Everyone is paid up"}
+        />
       </div>
 
       <div className="ops-tabs">
         {STATUS_FILTERS.map((f) => (
           <Link
             key={f.id}
-            href={f.id ? `/ops/coaching?status=${f.id}` : "/ops/coaching"}
+            href={`/ops/coaching?${new URLSearchParams({ ...(f.id ? { status: f.id } : {}), ...(q ? { q } : {}) }).toString()}`}
             aria-current={(status || "") === f.id ? "page" : undefined}
           >
             {f.label}
           </Link>
         ))}
       </div>
+
+      <form method="get" action="/ops/coaching" className="ops-inline mb-3">
+        {status ? <input type="hidden" name="status" value={status} /> : null}
+        <label className="ops-field">
+          <span className="ops-label">Search client or coach</span>
+          <input className="ops-input" name="q" defaultValue={q} placeholder="Client or coach" autoComplete="off" />
+        </label>
+        <button type="submit" className="ops-btn">
+          Search
+        </button>
+        {q ? (
+          <Link href={status ? `/ops/coaching?status=${status}` : "/ops/coaching"} className="ops-btn">
+            Clear
+          </Link>
+        ) : null}
+      </form>
 
       {error === "" && detailError ? <p className="ops-notice ops-notice-err">{detailError}</p> : null}
       {error === "" && memberError ? <p className="ops-notice ops-notice-err">{memberError}</p> : null}
@@ -161,6 +206,50 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
             </div>
           </div>
           {detail.notes ? <p className="ops-muted mt-2">Notes: {detail.notes}</p> : null}
+          {detail.status === "EXPIRED" && detail.remaining > 0 ? (
+            <p className="ops-form-note">
+              Expired with {detail.remaining} session{detail.remaining === 1 ? "" : "s"} unused. Edit the package and
+              change the expiry date to use them.
+            </p>
+          ) : null}
+
+          {detail.status === "ACTIVE" && detail.remaining > 0 ? (
+            <details className="ops-details ops-subsection">
+              <summary>Use 1 session</summary>
+              <form action={addCoachingSessionAction} className="ops-details-body">
+                <input type="hidden" name="_return" value={returnPath} />
+                <input type="hidden" name="packageId" value={detail.id} />
+                <input type="hidden" name="status" value="COMPLETED" />
+                <p className="ops-form-note mb-1">
+                  {detail.client} · {detail.packageName} · sessions remaining <b>{detail.remaining}</b> →{" "}
+                  <b>{detail.remaining - 1}</b>
+                </p>
+                <div className="ops-form-row">
+                  <label className="ops-field">
+                    <span className="ops-label">Coach</span>
+                    <select className="ops-select" name="coach" required defaultValue={detail.coach || coachOptions[0] || ""}>
+                      {coachOptions.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="ops-field">
+                    <span className="ops-label">Date</span>
+                    <input className="ops-input" type="date" name="date" defaultValue={today} max={today} />
+                  </label>
+                  <label className="ops-field">
+                    <span className="ops-label">Notes (optional)</span>
+                    <input className="ops-input" name="notes" />
+                  </label>
+                </div>
+                <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+                  Mark session used
+                </button>
+              </form>
+            </details>
+          ) : null}
 
           {detail.balance > 0 ? (
             <form action={coachingPaymentAction} className="ops-subsection">
@@ -279,7 +368,7 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
 
           <div className="ops-subsection">
             <p className="ops-label">Payments ({detail.payments.length})</p>
-            {detail.payments.length ? (
+            {detail.payments.length || detailEarlier > 0 ? (
               <div className="ops-list">
                 {detail.payments.map((p, i) => (
                   <div className="ops-item" key={i}>
@@ -295,6 +384,14 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
                     <b>{peso(p.amount)}</b>
                   </div>
                 ))}
+                {detailEarlier > 0 ? (
+                  <div className="ops-item">
+                    <div className="ops-item-main">
+                      <b>{peso(detailEarlier)}</b>
+                      <small>Paid earlier · not added to sales in this app</small>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             ) : (
               <Empty>No payments recorded for this package.</Empty>
@@ -389,7 +486,7 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
             <Empty>No sessions yet.</Empty>
           )}
           <p className="ops-label mt-3">Payments ({memberView.payments.length})</p>
-          {memberView.payments.length ? (
+          {memberView.payments.length || memberEarlier > 0 ? (
             <div className="ops-list">
               {memberView.payments.map((p, i) => (
                 <div className="ops-item" key={i}>
@@ -404,6 +501,14 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
                   <b>{peso(p.amount)}</b>
                 </div>
               ))}
+              {memberEarlier > 0 ? (
+                <div className="ops-item">
+                  <div className="ops-item-main">
+                    <b>{peso(memberEarlier)}</b>
+                    <small>Paid earlier · not added to sales in this app</small>
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : (
             <Empty>No payments yet.</Empty>
@@ -415,11 +520,11 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
         <div className="ops-card">
           <div className="ops-card-title">
             <h2>Balances</h2>
-            <span className="ops-muted">{data.balances.length} clients</span>
+            <span className="ops-muted">{balances.length} clients</span>
           </div>
-          {data.balances.length ? (
+          {balances.length ? (
             <div className="ops-list">
-              {data.balances.map((b) => (
+              {balances.map((b) => (
                 <div className="ops-item" key={b.memberId || b.member}>
                   <div className="ops-item-main">
                     <b>
@@ -427,8 +532,9 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
                       {b.balance > 0 ? <Pill tone="warn">balance {peso(b.balance)}</Pill> : null}
                     </b>
                     <small>
-                      {b.remaining} sessions left of {b.total} · {b.packages} active package
-                      {b.packages === 1 ? "" : "s"}
+                      {b.total ? `${b.remaining} of ${b.total} sessions left` : "No sessions left"} · {b.packages} active
+                      package{b.packages === 1 ? "" : "s"}
+                      {b.lastUsed ? ` · last session ${b.lastUsed.slice(0, 10)}` : ""}
                     </small>
                   </div>
                   {b.memberId ? (
@@ -446,84 +552,24 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
 
         <details className="ops-card ops-details">
           <summary>Add coaching package</summary>
-          <form action={addCoachingPackageAction} className="ops-details-body">
-            <input type="hidden" name="_return" value={basePath} />
-            <div className="ops-form-row">
-              <label className="ops-field">
-                <span className="ops-label">Member</span>
-                <select className="ops-select" name="memberId" required>
-                  <option value="">Choose member…</option>
-                  {sortedMembers.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} · {m.phone}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Package name</span>
-                <input className="ops-input" name="packageName" placeholder="e.g. 8 sessions" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Sessions</span>
-                <input className="ops-input" type="number" name="sessions" min="1" max="500" defaultValue="8" required />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Total price</span>
-                <input className="ops-input" type="number" name="price" min="0" step="0.01" required inputMode="decimal" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Paid now</span>
-                <input className="ops-input" type="number" name="paid" min="0" step="0.01" defaultValue="0" inputMode="decimal" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Payment method</span>
-                <select className="ops-select" name="method" defaultValue="Cash">
-                  {data.payMethods.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                  <option value="none">None (already paid)</option>
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Purchase date</span>
-                <input className="ops-input" type="date" name="date" defaultValue={today} />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Expiry (optional)</span>
-                <input className="ops-input" type="date" name="expiryDate" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Coach (optional)</span>
-                <select className="ops-select" name="coach" defaultValue="">
-                  <option value="">Unassigned</option>
-                  {data.coaches.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Notes</span>
-                <input className="ops-input" name="notes" />
-              </label>
-            </div>
-            <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
-              Add package
-            </button>
-          </form>
+          <div className="ops-details-body">
+            <AddPackageForm
+              members={sortedMembers.map((m) => ({ id: m.id, name: m.name, phone: m.phone }))}
+              coaches={data.coaches}
+              payMethods={data.payMethods}
+              today={today}
+              returnTo={basePath}
+            />
+          </div>
         </details>
       </div>
 
       <div className="ops-card mt-3">
         <div className="ops-card-title">
           <h2>Coaching packages</h2>
-          <span className="ops-muted">{data.packages.length} shown</span>
+          <span className="ops-muted">{packages.length} shown</span>
         </div>
-        {data.packages.length ? (
+        {packages.length ? (
           <div className="ops-table-wrap">
             <table className="ops-table">
               <thead>
@@ -542,7 +588,7 @@ export default async function CoachingPage({ searchParams }: OpsPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {data.packages.map((p) => (
+                {packages.map((p) => (
                   <tr key={p.id}>
                     <td className="ops-nowrap">{shortDate(p.date)}</td>
                     <td>{p.client}</td>

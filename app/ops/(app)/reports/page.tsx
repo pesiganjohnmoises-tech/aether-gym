@@ -61,8 +61,8 @@ export default async function ReportsPage({ searchParams }: OpsPageProps) {
       </form>
 
       <div className="ops-grid mb-3">
-        <Stat label="Sales" value={peso(t.sales)} sub={`Cash ${peso(t.cashSales)} · Non-cash ${peso(t.nonCashSales)}`} />
-        <Stat label="Expenses" value={peso(t.expenses)} />
+        <Stat label="Total sales" value={peso(t.sales)} sub={`Cash ${peso(t.cashSales)} · Non-cash ${peso(t.nonCashSales)}`} />
+        <Stat label="Recorded expenses" value={peso(t.expenses)} />
         <Stat label="Net" value={peso(t.net)} />
         <Stat label="Walk-in sales" value={peso(t.walkInSales)} sub={`${t.walkIns} walk-ins`} />
         <Stat label="Product sales" value={peso(t.productSales)} sub={`${t.unitsSold} units`} />
@@ -71,6 +71,9 @@ export default async function ReportsPage({ searchParams }: OpsPageProps) {
         <Stat label="Member visits" value={t.memberVisits} />
         <Stat label="New members" value={t.newMembers} />
       </div>
+      <p className="ops-form-note mb-3">
+        Net = total sales − expenses recorded in this app. It is not full accounting profit.
+      </p>
 
       <div className="ops-grid-2 mb-3">
         <div className="ops-card">
@@ -149,6 +152,32 @@ export default async function ReportsPage({ searchParams }: OpsPageProps) {
           ) : (
             <Empty>No product sales in this range.</Empty>
           )}
+          <div className="ops-subsection">
+            <div className="ops-kv">
+              <span>Walk-in fees</span>
+              <b>{peso(t.walkInSales)}</b>
+            </div>
+            <div className="ops-kv">
+              <span>Memberships</span>
+              <b>{peso(t.membershipSales)}</b>
+            </div>
+            <div className="ops-kv">
+              <span>Coaching</span>
+              <b>{peso(t.coachingSales)}</b>
+            </div>
+            <div className="ops-kv total">
+              <span>Total sales</span>
+              <b>{peso(t.sales)}</b>
+            </div>
+            <div className="ops-kv">
+              <span>of which cash</span>
+              <b>{peso(t.cashSales)}</b>
+            </div>
+            <div className="ops-kv">
+              <span>of which GCash / Bank / non-cash</span>
+              <b>{peso(t.nonCashSales)}</b>
+            </div>
+          </div>
         </div>
 
         <div className="ops-card">
@@ -192,7 +221,7 @@ export default async function ReportsPage({ searchParams }: OpsPageProps) {
         </div>
       </div>
 
-      {report.daily.length ? (
+      {report.daily.length > 1 ? (
         <div className="ops-card">
           <div className="ops-card-title">
             <h2>Day by day</h2>
@@ -209,7 +238,10 @@ export default async function ReportsPage({ searchParams }: OpsPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {report.daily.map((d) => (
+                {report.daily
+                  .slice()
+                  .reverse()
+                  .map((d) => (
                   <tr key={d.date}>
                     <td className="ops-nowrap">{shortDate(d.date)}</td>
                     <td className="ops-num">{d.walkIns}</td>

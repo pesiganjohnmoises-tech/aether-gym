@@ -87,7 +87,9 @@ export async function login(usernameInput: string, password: string): Promise<Lo
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_HOURS * 3600,
+    // The DB session expires after 12h without activity; the cookie may live
+    // longer so an active user's sliding session actually keeps working.
+    maxAge: 7 * 24 * 3600,
   });
   return { ok: true };
 }

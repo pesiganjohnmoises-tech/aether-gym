@@ -16,11 +16,28 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
   const msg = first(sp.msg);
   const error = first(sp.error);
   const sku = first(sp.sku);
+  const q = first(sp.q).trim();
+  const qLower = q.toLowerCase();
+  const showInactive = first(sp.showInactive) === "1";
 
-  const products = await allProducts();
-  const selected = sku ? products.find((p) => p.sku === sku) || null : null;
+  const all = await allProducts();
+  const selected = sku ? all.find((p) => p.sku === sku) || null : null;
   const history = selected ? await stockHistory(selected.sku) : [];
   const returnPath = selected ? `/ops/inventory?sku=${encodeURIComponent(selected.sku)}` : "/ops/inventory";
+  const statusOrder: Record<string, number> = { OUT: 0, CRITICAL: 1, LOW: 2, GOOD: 3 };
+  const products = all
+    .filter((p) => (showInactive || p.active) && (!qLower || p.name.toLowerCase().includes(qLower)))
+    .sort(
+      (a, b) =>
+        (a.active === b.active ? 0 : a.active ? -1 : 1) ||
+        (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) ||
+        a.name.localeCompare(b.name),
+    );
+  const categorySuggestions = Array.from(
+    new Set([...all.map((p) => p.category).filter(Boolean), "Drinks", "Supplements", "Snacks", "Merchandise", "Other"]),
+  ).sort();
+  const filterQuery = new URLSearchParams({ ...(q ? { q } : {}), ...(showInactive ? { showInactive: "1" } : {}) }).toString();
+  const listReturn = `/ops/inventory${filterQuery ? `?${filterQuery}` : ""}`;
 
   return (
     <OpsShell user={user} active="inventory" msg={msg} error={error}>
@@ -28,11 +45,39 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
         <div>
           <h1 className="ops-h1">Inventory</h1>
           <p className="ops-sub">
-            {products.length} products ·{" "}
-            {products.filter((p) => p.active && p.status !== "GOOD").length} need restocking
+            {products.length} of {all.length} products shown ·{" "}
+            {all.filter((p) => p.active && p.status !== "GOOD").length} active need restocking
           </p>
         </div>
       </div>
+
+      <datalist id="invCats">
+        {categorySuggestions.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+
+      <form method="get" action="/ops/inventory" className="ops-inline mb-3">
+        <label className="ops-field">
+          <span className="ops-label">Search product</span>
+          <input className="ops-input" name="q" defaultValue={q} placeholder="Product name" autoComplete="off" />
+        </label>
+        <label className="ops-field">
+          <span className="ops-label">Inactive products</span>
+          <select className="ops-select" name="showInactive" defaultValue={showInactive ? "1" : ""}>
+            <option value="">Hide</option>
+            <option value="1">Show</option>
+          </select>
+        </label>
+        <button type="submit" className="ops-btn">
+          Apply
+        </button>
+        {q || showInactive ? (
+          <Link href="/ops/inventory" className="ops-btn">
+            Clear
+          </Link>
+        ) : null}
+      </form>
 
       {selected ? (
         <div className="ops-card mb-3">
@@ -61,7 +106,7 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
                 </label>
                 <label className="ops-field">
                   <span className="ops-label">Category</span>
-                  <input className="ops-input" name="category" defaultValue={selected.category} />
+                  <input className="ops-input" name="category" list="invCats" defaultValue={selected.category} />
                 </label>
                 <label className="ops-field">
                   <span className="ops-label">Price</span>
@@ -116,7 +161,17 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
                 </label>
                 <label className="ops-field">
                   <span className="ops-label">Reason</span>
-                  <input className="ops-input" name="reason" required placeholder="e.g. Spoilage, recount" />
+                  <select className="ops-select" name="reason" required>
+                    <option>Stock count correction</option>
+                    <option>Damaged / expired</option>
+                    <option>Used by gym</option>
+                    <option>Missing</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+                <label className="ops-field">
+                  <span className="ops-label">Note (optional)</span>
+                  <input className="ops-input" name="note" />
                 </label>
               </div>
               <button type="submit" className="ops-btn ops-btn-block mt-3">
@@ -166,7 +221,7 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
       <details className="ops-card ops-details mb-3">
         <summary>Add product</summary>
         <form action={saveProductAction} className="ops-details-body">
-          <input type="hidden" name="_return" value="/ops/inventory" />
+          <input type="hidden" name="_return" value={listReturn} />
           <div className="ops-form-row">
             <label className="ops-field">
               <span className="ops-label">Product name</span>
@@ -174,7 +229,7 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
             </label>
             <label className="ops-field">
               <span className="ops-label">Category</span>
-              <input className="ops-input" name="category" placeholder="Other" />
+              <input className="ops-input" name="category" list="invCats" placeholder="Drinks" />
             </label>
             <label className="ops-field">
               <span className="ops-label">Sale price</span>
@@ -198,7 +253,7 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
       <div className="ops-card">
         <div className="ops-card-title">
           <h2>Products</h2>
-          <span className="ops-muted">{products.length} total</span>
+          <span className="ops-muted">{products.length} shown</span>
         </div>
         {products.length ? (
           <div className="ops-table-wrap">
@@ -242,7 +297,7 @@ export default async function InventoryPage({ searchParams }: OpsPageProps) {
             </table>
           </div>
         ) : (
-          <Empty>No products yet.</Empty>
+          <Empty>{all.length ? "No products match." : "No products yet. Add your first product."}</Empty>
         )}
       </div>
     </OpsShell>

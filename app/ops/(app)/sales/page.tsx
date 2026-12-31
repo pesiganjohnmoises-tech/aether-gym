@@ -144,12 +144,13 @@ export default async function SalesPage({ searchParams }: OpsPageProps) {
               <label className="ops-field">
                 <span className="ops-label">Product</span>
                 <select className="ops-select" name="sku" defaultValue={editLine.sku}>
-                  {data.products.map((p) => (
-                    <option key={p.sku} value={p.sku}>
-                      {p.name} — {peso(p.price)}
-                      {p.active ? "" : " (inactive)"}
-                    </option>
-                  ))}
+                  {data.products
+                    .filter((p) => p.active || p.sku === editLine.sku)
+                    .map((p) => (
+                      <option key={p.sku} value={p.sku}>
+                        {p.name} — {peso(p.price)} ({p.qty} in stock)
+                      </option>
+                    ))}
                 </select>
               </label>
               <label className="ops-field">
@@ -238,6 +239,9 @@ export default async function SalesPage({ searchParams }: OpsPageProps) {
         ) : (
           <Empty>No sales in this range.</Empty>
         )}
+        <p className="ops-note">
+          Walk-in fees are not listed here. They appear in Shifts, Dashboard and Reports.
+        </p>
       </div>
 
       <div className="ops-card">

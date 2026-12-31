@@ -31,12 +31,15 @@ function safeReturn(fd: FormData, fallback: string): string {
 }
 
 function noticeUrl(base: string, key: "msg" | "error", text: string): string {
-  const [path, query = ""] = base.split("?");
+  const hashAt = base.indexOf("#");
+  const hash = hashAt >= 0 ? base.slice(hashAt) : "";
+  const withoutHash = hashAt >= 0 ? base.slice(0, hashAt) : base;
+  const [path, query = ""] = withoutHash.split("?");
   const params = new URLSearchParams(query);
   params.delete("msg");
   params.delete("error");
   params.set(key, text);
-  return `${path}?${params.toString()}`;
+  return `${path}?${params.toString()}${hash}`;
 }
 
 async function runAction(
@@ -164,6 +167,7 @@ export async function endShiftAction(fd: FormData): Promise<void> {
 // ---------- Owner ----------
 
 export async function updateMemberAction(fd: FormData): Promise<void> {
+  const note = f(fd, "note");
   const req = {
     id: f(fd, "id"),
     name: f(fd, "name"),
@@ -172,7 +176,7 @@ export async function updateMemberAction(fd: FormData): Promise<void> {
     startDate: f(fd, "startDate"),
     expiryDate: f(fd, "expiryDate"),
     status: f(fd, "status"),
-    reason: f(fd, "reason"),
+    reason: `${f(fd, "reason")}${note ? `: ${note}` : ""}`,
   };
   await runAction(fd, "/ops/members", ["owner"], async (user) => {
     await updateMember(user, req);
@@ -252,7 +256,12 @@ export async function restockAction(fd: FormData): Promise<void> {
 }
 
 export async function adjustStockAction(fd: FormData): Promise<void> {
-  const req = { sku: f(fd, "sku"), count: f(fd, "count"), reason: f(fd, "reason") };
+  const note = f(fd, "note");
+  const req = {
+    sku: f(fd, "sku"),
+    count: f(fd, "count"),
+    reason: `${f(fd, "reason")}${note ? `: ${note}` : ""}`,
+  };
   await runAction(fd, "/ops/inventory", ["owner"], async (user) => {
     const res = await adjustStock(user, req);
     return `Adjusted ${res.name}: ${res.qty} in stock.`;

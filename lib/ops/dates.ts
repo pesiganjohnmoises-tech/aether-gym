@@ -2,8 +2,6 @@
 // Business dates are plain YYYY-MM-DD strings in Asia/Manila; instant fields
 // (timestamps) are JS Dates and are formatted in Asia/Manila for display.
 
-import { randomBytes } from "node:crypto";
-
 export const TZ = "Asia/Manila";
 
 export type Range = { from: string; to: string; label: string };
@@ -175,7 +173,9 @@ export function inRange(date: unknown, r: { from: string; to: string }): boolean
 }
 
 export function id_(prefix: string): string {
-  return `${prefix}-${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString("hex").toUpperCase()}`;
+  // Client-safe (no node:crypto) so this module can be imported by small client forms.
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}${rand}`;
 }
 
 export function roundMoney(n: number): number {

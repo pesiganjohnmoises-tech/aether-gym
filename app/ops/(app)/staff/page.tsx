@@ -67,14 +67,19 @@ export default async function StaffPage({ searchParams }: OpsPageProps) {
                 <span className="ops-label">New password (optional)</span>
                 <input className="ops-input" type="password" name="password" autoComplete="new-password" placeholder="Leave blank to keep" />
               </label>
-              <label className="ops-field">
-                <span className="ops-label">Status</span>
-                <select className="ops-select" name="active" defaultValue={edit.active ? "true" : "false"}>
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
-                </select>
-              </label>
+              {edit.role !== "owner" ? (
+                <label className="ops-field">
+                  <span className="ops-label">Status</span>
+                  <select className="ops-select" name="active" defaultValue={edit.active ? "true" : "false"}>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive (cannot log in)</option>
+                  </select>
+                </label>
+              ) : null}
             </div>
+            <p className="ops-form-note">
+              Changing the name, username, role, password or status logs that staff member out of their devices.
+            </p>
             <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
               Save staff
             </button>

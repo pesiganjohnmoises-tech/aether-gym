@@ -18,10 +18,14 @@ export default async function CoachPage({ searchParams }: OpsPageProps) {
   const msg = first(sp.msg);
   const error = first(sp.error);
   const selected = first(sp.member);
+  const q = first(sp.q).trim();
+  const qLower = q.toLowerCase();
 
   const home = await coachHome();
   const cfg = await getConfig();
   const today = todayManila();
+  const members = qLower ? home.members.filter((m) => m.member.toLowerCase().includes(qLower)) : home.members;
+  const isCoach = user.role === "coach";
   let detail: Awaited<ReturnType<typeof coachMember>> | null = null;
   let detailError = "";
   if (selected) {
@@ -145,9 +149,23 @@ export default async function CoachPage({ searchParams }: OpsPageProps) {
           <h2>Clients with sessions left</h2>
           <span className="ops-muted">{home.members.reduce((s, m) => s + m.remaining, 0)} sessions total</span>
         </div>
-        {home.members.length ? (
+        <form method="get" action="/ops/coach" className="ops-inline mb-3">
+          <label className="ops-field">
+            <span className="ops-label">Search member</span>
+            <input className="ops-input" type="search" name="q" defaultValue={q} placeholder="Search member" autoComplete="off" />
+          </label>
+          <button type="submit" className="ops-btn">
+            Search
+          </button>
+          {q ? (
+            <Link href="/ops/coach" className="ops-btn">
+              Clear
+            </Link>
+          ) : null}
+        </form>
+        {members.length ? (
           <div className="ops-list">
-            {home.members.map((m) => (
+            {members.map((m) => (
               <div className="ops-item" key={m.memberId || m.member}>
                 <div className="ops-item-main">
                   <b>
@@ -155,19 +173,31 @@ export default async function CoachPage({ searchParams }: OpsPageProps) {
                     {m.balanceDue ? <Pill tone="warn">balance due</Pill> : null}
                   </b>
                   <small>
-                    {m.remaining} of {m.total} sessions{m.lastUsed ? ` · last used ${m.lastUsed}` : ""}
+                    {m.remaining} of {m.total} sessions remaining{m.lastUsed ? ` · last used ${m.lastUsed}` : ""}
                   </small>
                 </div>
-                {m.memberId ? (
-                  <Link href={`/ops/coach?member=${encodeURIComponent(m.memberId)}`} className="ops-btn ops-btn-sm">
-                    View
-                  </Link>
-                ) : null}
+                <div className="ops-actions">
+                  {m.memberId ? (
+                    <Link href={`/ops/coach?member=${encodeURIComponent(m.memberId)}`} className="ops-btn ops-btn-sm">
+                      View
+                    </Link>
+                  ) : null}
+                  {isCoach ? (
+                    <form action={addCoachingSessionAction}>
+                      <input type="hidden" name="_return" value="/ops/coach" />
+                      <input type="hidden" name="memberId" value={m.memberId} />
+                      <input type="hidden" name="status" value="COMPLETED" />
+                      <button type="submit" className="ops-btn ops-btn-sm ops-btn-primary">
+                        Use session
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
               </div>
             ))}
           </div>
         ) : (
-          <Empty>No clients with active packages.</Empty>
+          <Empty>{q ? "No member found." : "No clients with active packages."}</Empty>
         )}
       </div>
 
@@ -177,9 +207,21 @@ export default async function CoachPage({ searchParams }: OpsPageProps) {
             <h2>
               {detail.member} · {detail.remaining} sessions left
             </h2>
-            <Link href="/ops/coach" className="ops-btn ops-btn-sm">
-              Close
-            </Link>
+            <div className="ops-actions">
+              {isCoach && detail.memberId && detail.remaining > 0 ? (
+                <form action={addCoachingSessionAction}>
+                  <input type="hidden" name="_return" value={`/ops/coach?member=${encodeURIComponent(detail.memberId)}`} />
+                  <input type="hidden" name="memberId" value={detail.memberId} />
+                  <input type="hidden" name="status" value="COMPLETED" />
+                  <button type="submit" className="ops-btn ops-btn-sm ops-btn-primary">
+                    Use session
+                  </button>
+                </form>
+              ) : null}
+              <Link href="/ops/coach" className="ops-btn ops-btn-sm">
+                Close
+              </Link>
+            </div>
           </div>
           {detail.balanceDue ? <p className="ops-muted mb-2">Balance due on account — see the owner.</p> : null}
           <p className="ops-label">Packages</p>

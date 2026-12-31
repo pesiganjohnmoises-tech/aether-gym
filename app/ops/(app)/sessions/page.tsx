@@ -156,8 +156,10 @@ export default async function SessionsPage({ searchParams }: OpsPageProps) {
                   <th>Client</th>
                   <th>Package</th>
                   <th>Coach</th>
-                  <th>Recorded by</th>
+                  <th className="ops-num">Used</th>
+                  <th className="ops-num">Left</th>
                   <th>Status</th>
+                  <th>Recorded by</th>
                   <th>Notes</th>
                   <th />
                 </tr>
@@ -169,28 +171,38 @@ export default async function SessionsPage({ searchParams }: OpsPageProps) {
                       {shortDate(s.date)} {s.time}
                     </td>
                     <td>{s.client}</td>
-                    <td>
-                      {s.packageName || "—"}
-                      <div className="ops-muted">
-                        {s.total ? `${s.remaining} of ${s.total} left` : ""}
-                      </div>
-                    </td>
+                    <td>{s.packageName || "—"}</td>
                     <td>{s.coach || "—"}</td>
-                    <td>{s.staff || "—"}</td>
-                    <td>
-                      <Pill tone={s.status === "PENDING" ? "warn" : "ok"}>{s.status}</Pill>
+                    <td className="ops-num">
+                      {s.usedAfter !== null ? `${s.usedAfter}${s.total ? ` of ${s.total}` : ""}` : "—"}
                     </td>
+                    <td className="ops-num">
+                      <b>{s.remainingAfter !== null ? s.remainingAfter : s.remaining}</b>
+                    </td>
+                    <td>
+                      <Pill tone={s.status === "PENDING" ? "warn" : "ok"}>
+                        {s.status === "PENDING" ? "PENDING" : "DONE"}
+                      </Pill>
+                    </td>
+                    <td>{s.staff || "—"}</td>
                     <td>{s.notes || "—"}</td>
                     <td className="ops-num">
-                      {s.status === "PENDING" ? (
-                        <form action={completeCoachingSessionAction}>
-                          <input type="hidden" name="_return" value={returnPath} />
-                          <input type="hidden" name="sessionId" value={s.id} />
-                          <button type="submit" className="ops-btn ops-btn-sm ops-btn-primary">
-                            Complete
-                          </button>
-                        </form>
-                      ) : null}
+                      <div className="ops-actions justify-end">
+                        {s.status === "PENDING" ? (
+                          <form action={completeCoachingSessionAction}>
+                            <input type="hidden" name="_return" value={returnPath} />
+                            <input type="hidden" name="sessionId" value={s.id} />
+                            <button type="submit" className="ops-btn ops-btn-sm ops-btn-primary">
+                              Complete
+                            </button>
+                          </form>
+                        ) : null}
+                        {s.packageId ? (
+                          <Link href={`/ops/coaching?package=${encodeURIComponent(s.packageId)}`} className="ops-btn ops-btn-sm">
+                            Open
+                          </Link>
+                        ) : null}
+                      </div>
                     </td>
                   </tr>
                 ))}

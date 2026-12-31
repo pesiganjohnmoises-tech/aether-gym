@@ -1,23 +1,20 @@
 import { connection } from "next/server";
+import Link from "next/link";
 import OpsShell from "@/components/ops/OpsShell";
 import { Empty, Pill, Stat, memberStatusTone, stockTone } from "@/components/ops/bits";
 import { requireRole } from "@/lib/ops/auth";
 import { openShiftFor } from "@/lib/ops/core";
-import { getDeskData, listShifts } from "@/lib/ops/shifts";
+import { getDeskData, listShifts, shiftDetail } from "@/lib/ops/shifts";
 import { checkMembership } from "@/lib/ops/members";
 import { todayManila } from "@/lib/ops/dates";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
-import {
-  addMemberAction,
-  endShiftAction,
-  renewMemberAction,
-  sellAction,
-  staffExpenseAction,
-  startShiftAction,
-  walkInAction,
-} from "@/lib/ops/actions";
+import { sellAction, staffExpenseAction, startShiftAction, walkInAction } from "@/lib/ops/actions";
+import { AddMemberForm, RenewMemberForm } from "@/components/ops/MembershipForms";
 
 export const instant = false;
+
+// Same plans the original front desk hid; those are managed from Coaching/Owner.
+const DESK_HIDDEN_PLANS = new Set(["monthly 8 coaching", "monthly 12 coaching", "monthly 15 coaching"]);
 
 export default async function DeskPage({ searchParams }: OpsPageProps) {
   await connection();
@@ -28,12 +25,88 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
   const q = first(sp.q).trim();
 
   const openShift = await openShiftFor(user);
+  const submittedId = first(sp.submitted);
 
   if (!openShift) {
     const recent = (await listShifts({ period: "week", staffId: user.id, status: "CLOSED" })).shifts.slice(0, 5);
     const last = recent[0];
+    let submitted: Awaited<ReturnType<typeof shiftDetail>> | null = null;
+    if (submittedId) {
+      try {
+        const d = await shiftDetail(submittedId);
+        if (d.staffId === user.id) submitted = d;
+      } catch {
+        submitted = null;
+      }
+    }
     return (
       <OpsShell user={user} active="desk" msg={msg} error={error}>
+        {submitted ? (
+          <div className="ops-card mb-3">
+            <div className="ops-card-title">
+              <h2>
+                Shift submitted · {submitted.staff} · {shortDate(submitted.date)}
+              </h2>
+              <Pill tone="ok">DONE</Pill>
+            </div>
+            <p className="ops-muted mb-2">
+              {submitted.start.slice(11, 16)}–{submitted.end.slice(11, 16)} · your shift has been submitted and locked.
+            </p>
+            <div className="ops-kv">
+              <span>Walk-ins</span>
+              <b>{submitted.walkIns}</b>
+            </div>
+            <div className="ops-kv">
+              <span>Products sold</span>
+              <b>{submitted.itemsSold}</b>
+            </div>
+            <div className="ops-kv">
+              <span>Cash sales</span>
+              <b>{peso(submitted.live.totalSales)}</b>
+            </div>
+            {submitted.live.cashExpenses ? (
+              <div className="ops-kv">
+                <span>Cash expenses</span>
+                <b>−{peso(submitted.live.cashExpenses)}</b>
+              </div>
+            ) : null}
+            <div className="ops-kv">
+              <span>Expected cash</span>
+              <b>{peso(submitted.live.expectedCash)}</b>
+            </div>
+            <div className="ops-kv">
+              <span>Actual cash counted</span>
+              <b>{submitted.actual == null ? "—" : peso(submitted.actual)}</b>
+            </div>
+            <div className="ops-kv total">
+              <span>Difference</span>
+              <b>{submitted.difference == null ? "—" : `${submitted.difference > 0 ? "+" : ""}${peso(submitted.difference)}`}</b>
+            </div>
+            {submitted.live.payments.length ? (
+              <div className="ops-subsection">
+                <p className="ops-label">Payments</p>
+                <div className="ops-list">
+                  {submitted.live.payments.map((p, i) => (
+                    <div className="ops-item" key={i}>
+                      <div className="ops-item-main">
+                        <b>
+                          {p.name || "—"} · {p.item}
+                        </b>
+                        <small>
+                          {p.time} · {p.type} · {p.method}
+                        </small>
+                      </div>
+                      <b>{peso(p.amount)}</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <Link href="/ops/desk" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+              Done
+            </Link>
+          </div>
+        ) : null}
         <div className="ops-head">
           <div>
             <h1 className="ops-h1">Front Desk</h1>
@@ -99,9 +172,11 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
   const shift = data.shift;
   const today = todayManila();
   const results = q ? await checkMembership(q, user) : [];
-  const pricedPlans = data.plans.filter((p) => p.price > 0);
+  const pricedPlans = data.plans.filter(
+    (p) => p.price > 0 && !DESK_HIDDEN_PLANS.has(p.name.trim().toLowerCase().replace(/\s+/g, " ")),
+  );
   const isOwner = user.role === "owner";
-  const returnToSearch = q ? `/ops/desk?q=${encodeURIComponent(q)}` : "/ops/desk";
+  const returnToSearch = `${q ? `/ops/desk?q=${encodeURIComponent(q)}` : "/ops/desk"}#membership`;
 
   return (
     <OpsShell user={user} active="desk" msg={msg} error={error}>
@@ -116,7 +191,9 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           <a href="#sell" className="ops-btn ops-btn-sm">Sell</a>
           <a href="#membership" className="ops-btn ops-btn-sm">Membership</a>
           <a href="#expense" className="ops-btn ops-btn-sm">Expense</a>
-          <a href="#end-shift" className="ops-btn ops-btn-sm ops-btn-danger">End shift</a>
+          <Link href="/ops/desk/end" className="ops-btn ops-btn-sm ops-btn-danger">
+            End shift
+          </Link>
         </div>
       </div>
 
@@ -132,7 +209,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
       </div>
 
       {/* Walk-ins */}
-      <div className="ops-card mt-3">
+      <div id="walkins" className="ops-card mt-3">
         <div className="ops-card-title">
           <h2>Walk-ins</h2>
           <span className="ops-muted">
@@ -140,7 +217,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           </span>
         </div>
         <form action={walkInAction} className="ops-inline">
-          <input type="hidden" name="_return" value="/ops/desk" />
+          <input type="hidden" name="_return" value="/ops/desk#walkins" />
           <input type="hidden" name="delta" value="1" />
           <label className="ops-field">
             <span className="ops-label">Payment</span>
@@ -154,7 +231,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           </button>
         </form>
         <form action={walkInAction} className="mt-2">
-          <input type="hidden" name="_return" value="/ops/desk" />
+          <input type="hidden" name="_return" value="/ops/desk#walkins" />
           <input type="hidden" name="delta" value="-1" />
           <input type="hidden" name="method" value="Cash" />
           <button type="submit" className="ops-btn ops-btn-sm ops-btn-danger">
@@ -183,7 +260,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
         </div>
         {data.products.length ? (
           <form action={sellAction}>
-            <input type="hidden" name="_return" value="/ops/desk" />
+            <input type="hidden" name="_return" value="/ops/desk#sell" />
             <div className="ops-table-wrap">
               <table className="ops-table">
                 <thead>
@@ -266,7 +343,8 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
             Search
           </button>
         </form>
-        {q && !results.length ? <Empty>No member found for “{q}”.</Empty> : null}
+        {q && q.length < 2 ? <Empty>Type at least 2 characters to search.</Empty> : null}
+        {q && q.length >= 2 && !results.length ? <Empty>No member found for “{q}”.</Empty> : null}
         {results.map((m) => (
           <div key={m.id} className="ops-subsection">
             <div className="ops-row">
@@ -279,40 +357,13 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
                 </div>
               </div>
             </div>
-            <form action={renewMemberAction} className="ops-form-row mt-2">
-              <input type="hidden" name="_return" value={returnToSearch} />
-              <input type="hidden" name="memberId" value={m.id} />
-              <label className="ops-field">
-                <span className="ops-label">Renew plan</span>
-                <select className="ops-select" name="plan" defaultValue={m.plan || pricedPlans[0]?.name || ""} required>
-                  {pricedPlans.map((p) => (
-                    <option key={p.name} value={p.name}>
-                      {p.name} — {peso(p.price)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Start date</span>
-                <input className="ops-input" type="date" name="startDate" defaultValue={m.renewFrom} />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Payment</span>
-                <select className="ops-select" name="method" defaultValue="Cash" required>
-                  {data.memberPayMethods.map((x) => (
-                    <option key={x} value={x}>
-                      {x}
-                    </option>
-                  ))}
-                  {isOwner ? <option value="none">None (already paid)</option> : null}
-                </select>
-              </label>
-              <div className="ops-field flex items-end">
-                <button type="submit" className="ops-btn ops-btn-primary ops-btn-block">
-                  Renew
-                </button>
-              </div>
-            </form>
+            <RenewMemberForm
+              member={{ id: m.id, plan: m.plan, renewFrom: m.renewFrom }}
+              plans={pricedPlans}
+              payMethods={data.memberPayMethods}
+              allowNone={isOwner}
+              returnTo={returnToSearch}
+            />
           </div>
         ))}
       </div>
@@ -321,55 +372,14 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
         <div className="ops-card-title">
           <h2>New member</h2>
         </div>
-        {pricedPlans.length ? (
-          <form action={addMemberAction}>
-            <input type="hidden" name="_return" value={returnToSearch} />
-            <div className="ops-form-row">
-              <label className="ops-field">
-                <span className="ops-label">Full name</span>
-                <input className="ops-input" name="name" required autoComplete="off" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Phone</span>
-                <input className="ops-input" name="phone" required inputMode="tel" autoComplete="off" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Email (optional)</span>
-                <input className="ops-input" name="email" type="email" autoComplete="off" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Plan</span>
-                <select className="ops-select" name="plan" required>
-                  {pricedPlans.map((p) => (
-                    <option key={p.name} value={p.name}>
-                      {p.name} — {peso(p.price)} {p.coaching ? `· +${p.coaching} coaching` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Start date</span>
-                <input className="ops-input" type="date" name="startDate" defaultValue={today} />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Payment</span>
-                <select className="ops-select" name="method" defaultValue="Cash" required>
-                  {data.memberPayMethods.map((x) => (
-                    <option key={x} value={x}>
-                      {x}
-                    </option>
-                  ))}
-                  {isOwner ? <option value="none">None (already paid)</option> : null}
-                </select>
-              </label>
-            </div>
-            <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
-              Add member
-            </button>
-          </form>
-        ) : (
-          <Empty>No membership plans with a price yet. Ask the owner to set plan prices in Settings.</Empty>
-        )}
+        <AddMemberForm
+          plans={pricedPlans}
+          today={today}
+          payMethods={data.memberPayMethods}
+          allowNone={isOwner}
+          returnTo={returnToSearch}
+          showEmail
+        />
       </div>
 
       {/* Expiring */}
@@ -424,7 +434,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           <span className="ops-muted">Recorded under this shift</span>
         </div>
         <form action={staffExpenseAction}>
-          <input type="hidden" name="_return" value="/ops/desk" />
+          <input type="hidden" name="_return" value="/ops/desk#expense" />
           <div className="ops-form-row">
             <label className="ops-field">
               <span className="ops-label">Category</span>
@@ -513,23 +523,13 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           <span>Expected cash in drawer</span>
           <b>{peso(shift.expectedCash)}</b>
         </div>
-        <form action={endShiftAction}>
-          <input type="hidden" name="_return" value="/ops/desk" />
-          <input type="hidden" name="shiftId" value={shift.id} />
-          <div className="ops-form-row">
-            <label className="ops-field">
-              <span className="ops-label">Actual cash counted</span>
-              <input className="ops-input" type="number" name="actualCash" min="0" step="0.01" required inputMode="decimal" />
-            </label>
-            <label className="ops-field">
-              <span className="ops-label">Notes (optional)</span>
-              <input className="ops-input" name="notes" />
-            </label>
-          </div>
-          <button type="submit" className="ops-btn ops-btn-danger ops-btn-block mt-3">
-            Submit shift
-          </button>
-        </form>
+        <p className="ops-muted mt-3">
+          Review everything and count the drawer on the next screen. Nothing is submitted until you press Submit
+          shift there.
+        </p>
+        <Link href="/ops/desk/end" className="ops-btn ops-btn-danger ops-btn-block mt-3">
+          Review &amp; end shift
+        </Link>
       </div>
     </OpsShell>
   );

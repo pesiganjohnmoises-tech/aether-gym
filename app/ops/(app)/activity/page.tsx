@@ -28,19 +28,17 @@ export default async function ActivityPage({ searchParams }: OpsPageProps) {
               <thead>
                 <tr>
                   <th>When</th>
-                  <th>Action</th>
-                  <th>Summary</th>
-                  <th>User</th>
-                  <th>Note</th>
+                  <th>What happened</th>
+                  <th>By</th>
+                  <th>Reason / note</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
                     <td className="ops-nowrap">{r.when}</td>
-                    <td className="ops-nowrap">{r.action}</td>
                     <td>{r.summary}</td>
-                    <td className="ops-nowrap">{r.user || "—"}</td>
+                    <td className="ops-nowrap">{r.user || "System"}</td>
                     <td>{r.reason || ""}</td>
                   </tr>
                 ))}
