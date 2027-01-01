@@ -29,6 +29,12 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://aethergym-tagudin.v
 
 const styleVars = (vars: Record<string, string>) => vars as CSSProperties;
 
+function ordinal(n: number): string {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
 export default function Home() {
   const walkIn = RATES.find((rate) => rate.value === "walkin") ?? RATES[0];
   const student = RATES.find((rate) => rate.value === "student") ?? RATES[1] ?? walkIn;
@@ -48,6 +54,9 @@ export default function Home() {
   const trainingHours = hoursFor(GYM.schedule);
   const hoursSummary = trainingHours.map((row) => `${row.days}: ${row.time}`).join(" · ");
   const mapLink = mapSearchLink(GYM.address);
+  const walkInAmount = Number(walkIn.price.replace(/[^\d.]/g, "")) || 0;
+  const regularAmount = Number(regular.price.replace(/[^\d.]/g, "")) || 0;
+  const visitsToPayOff = walkInAmount > 0 ? Math.ceil(regularAmount / walkInAmount) : 13;
 
   const featuredTestimonial = TESTIMONIALS[2] ?? TESTIMONIALS[0];
   const otherTestimonials = TESTIMONIALS.filter((testimonial) => testimonial !== featuredTestimonial).slice(0, 2);
@@ -58,22 +67,34 @@ export default function Home() {
     {
       title: "Free weights",
       detail:
-        "Dumbbells, barbells, plates, and benches for progressive overload — from your first rep to your next PR.",
-      image: "/images/dumbbell-rack.webp",
-      alt: "Dumbbell rack in the gym",
+        "Dumbbells, benches, and space to move for presses, rows, curls, and steady progressive overload.",
+      image: "/images/floor-dumbbells.jpg",
+      alt: "Heavy dumbbells on a rack in a dimly lit gym",
     },
     {
-      title: "Plates & barbells",
-      detail: "Loaded bars and racks for squats, presses, deadlifts, and the lifts that build real strength.",
-      image: "/images/plates-bw.webp",
-      alt: "Weight plates stacked on a rack",
+      title: "Barbell strength",
+      detail: "Racks, bars, and plates for squats, presses, deadlifts, and the lifts that build real strength.",
+      image: "/images/floor-barbell.jpg",
+      alt: "Lifter gripping a loaded barbell in a dark gym",
+    },
+    {
+      title: "Dumbbell work",
+      detail: "Presses, rows, and accessory work for every muscle — whether it's your first week or your next PR.",
+      image: "/images/floor-press.jpg",
+      alt: "Woman curling a heavy dumbbell in a dark gym",
+    },
+    {
+      title: "Coaching & form",
+      detail: "One-on-one guidance built around your goals, your level, and the lifts you want to master.",
+      image: "/images/floor-coach.jpg",
+      alt: "Coach guiding a client through a dumbbell exercise in the gym",
     },
     {
       title: "Room to train",
       detail:
         "Machines, cables, cardio, and open floor — everything you need for a focused session at your own pace.",
-      image: "/images/hero-athlete.webp",
-      alt: "Lifter setting up under a barbell in a dark gym",
+      image: "/images/community-training.jpg",
+      alt: "Barbells lined up in a dark industrial gym",
     },
   ];
 
@@ -100,6 +121,16 @@ export default function Home() {
     },
   ];
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+
   return (
     <>
       <div className="v2-home">
@@ -110,7 +141,7 @@ export default function Home() {
           <div className="v2-wrap v2-hero__grid">
             <div className="v2-hero__copy">
               <p className="v2-kicker v2-hero__kicker">
-                Aether Gym <span aria-hidden="true">·</span> Tagudin, Ilocos Sur
+                Tagudin, Ilocos Sur <span aria-hidden="true">·</span> Strength training for every level
               </p>
               <h1 id="v2-hero-title" className="v2-hero__title">
                 <span className="v2-line">
@@ -127,7 +158,7 @@ export default function Home() {
                 fees, no sign-up charges.
               </p>
               <div className="v2-hero__actions">
-                <a href="#visit" className="v2-btn v2-btn--gold">
+                <a href="/join" className="v2-btn v2-btn--gold">
                   Start training
                   <Icon name="arrow" className="v2-btn__icon" />
                 </a>
@@ -135,14 +166,21 @@ export default function Home() {
                   See rates
                 </a>
               </div>
+              <p className="v2-hero__trust">
+                <span>{GYM.address}</span>
+                <span aria-hidden="true">·</span>
+                <span>{hoursSummary}</span>
+                <span aria-hidden="true">·</span>
+                <span>No sign-up fee · Walk-ins welcome</span>
+              </p>
             </div>
 
             <figure className="v2-hero__media">
               <div className="v2-hero__frame">
                 <div className="v2-hero__parallax">
                   <Image
-                    src="/images/hero-athlete.webp"
-                    alt="Lifter setting up under a barbell on the Aether Gym floor"
+                    src="/images/hero-deadlift.jpg"
+                    alt="Lifter holding a loaded barbell in a dark gym"
                     fill
                     sizes="(max-width: 1023px) 92vw, 42vw"
                     className="v2-hero__img"
@@ -174,17 +212,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Motto ticker */}
-        <div className="v2-ticker" aria-hidden="true">
-          <div className="v2-ticker__track">
-            {[0, 1].map((group) => (
-              <span key={group} className="v2-ticker__group">
-                Train hard <i>✦</i> Stay focused <i>✦</i> Be unstoppable <i>✦</i> Forge your strength <i>✦</i>
-              </span>
-            ))}
-          </div>
-        </div>
-
         {/* Manifesto */}
         <section id="manifesto" className="v2-section v2-manifesto" aria-labelledby="v2-manifesto-title">
           <div className="v2-wrap">
@@ -215,78 +242,11 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Three steps */}
-        <section id="path" className="v2-section v2-section--soft" aria-labelledby="v2-steps-title">
-          <div className="v2-wrap">
-            <header className="v2-sechead" data-reveal>
-              <div>
-                <p className="v2-kicker">Three ways in</p>
-                <h2 id="v2-steps-title" className="v2-sechead__title">
-                  Pick your pace.
-                  <br />
-                  <span className="v2-gold">Start there.</span>
-                </h2>
-              </div>
-              <p className="v2-sechead__copy">
-                Try the gym for a day, train all month, or get a plan built around you. No sign-up fees, no long
-                contracts.
-              </p>
-            </header>
-
-            <ol className="v2-steps">
-              <li className="v2-step" data-reveal>
-                <span className="v2-step__num" aria-hidden="true">
-                  01
-                </span>
-                <h3>Walk in</h3>
-                <p>Try the floor for a day. No commitment, no monthly contract — just a full session on your schedule.</p>
-                <p className="v2-step__price">
-                  <strong>{walkIn.price}</strong>
-                  <span>{walkIn.unit}</span>
-                </p>
-              </li>
-              <li className="v2-step" data-reveal style={styleVars({ "--reveal-delay": "100ms" })}>
-                <span className="v2-step__num" aria-hidden="true">
-                  02
-                </span>
-                <h3>Train monthly</h3>
-                <p>
-                  Build a routine with full access all month. Student rate with a valid school ID; one simple regular
-                  rate for everyone else.
-                </p>
-                <p className="v2-step__price">
-                  <strong>{student.price}</strong>
-                  <span>
-                    student {student.unit} · {regular.price} regular
-                  </span>
-                </p>
-              </li>
-              <li className="v2-step" data-reveal style={styleVars({ "--reveal-delay": "200ms" })}>
-                <span className="v2-step__num" aria-hidden="true">
-                  03
-                </span>
-                <h3>Work with a coach</h3>
-                <p>
-                  One-on-one guidance built around your goals and current level — or train with a partner and split the
-                  session.
-                </p>
-                <p className="v2-step__price">
-                  <strong>{firstSession?.price}</strong>
-                  <span>
-                    {firstSession?.unit} · duo {duoSession?.price}
-                  </span>
-                </p>
-              </li>
-            </ol>
-          </div>
-        </section>
-
         {/* The floor */}
         <section id="floor" className="v2-section v2-section--chalk" aria-labelledby="v2-floor-title">
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">The floor</p>
                 <h2 id="v2-floor-title" className="v2-sechead__title">
                   Built for
                   <br />
@@ -307,7 +267,6 @@ export default function Home() {
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">The coaches</p>
                 <h2 id="v2-coaches-title" className="v2-sechead__title">
                   Train with people
                   <br />
@@ -336,9 +295,6 @@ export default function Home() {
                       sizes="(max-width: 767px) 78vw, 30vw"
                       className="v2-coach__img"
                     />
-                    <span className="v2-coach__num v2-mono" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                   </div>
                   <h3 className="v2-coach__name">{coach.name}</h3>
                   <p className="v2-coach__specialties">{coach.specialties.join(" · ")}</p>
@@ -355,7 +311,7 @@ export default function Home() {
               <span>
                 Personal coaching starts at {coachingFrom} {coachingUnit}.
               </span>
-              <a href="#visit" className="v2-inline-link">
+              <a href="/join" className="v2-inline-link">
                 Work with a coach
                 <Icon name="arrow" className="v2-btn__icon" />
               </a>
@@ -368,7 +324,6 @@ export default function Home() {
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">A week at Aether</p>
                 <h2 id="v2-week-title" className="v2-sechead__title">
                   Open six days.
                   <br />
@@ -388,7 +343,6 @@ export default function Home() {
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">Simple rates</p>
                 <h2 id="v2-rates-title" className="v2-sechead__title">
                   Simple rates.
                   <br />
@@ -409,9 +363,6 @@ export default function Home() {
                   style={styleVars({ "--reveal-delay": `${index * 90}ms` })}
                 >
                   <div className="v2-rate__head">
-                    <span className="v2-mono" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     <h3>{rate.name}</h3>
                   </div>
                   <p className="v2-rate__price">
@@ -424,9 +375,18 @@ export default function Home() {
                       <li key={feature}>{feature}</li>
                     ))}
                   </ul>
+                  <a href={`/join?plan=${encodeURIComponent(rate.value)}`} className="v2-rate__cta">
+                    Get started
+                    <Icon name="arrow" className="v2-btn__icon" />
+                  </a>
                 </article>
               ))}
             </div>
+
+            <p className="v2-rates__value" data-reveal>
+              Walk-ins are {walkIn.price} {walkIn.unit}. At that rate, {regular.name} ({regular.price}) pays for itself
+              by your {ordinal(visitsToPayOff)} visit — and students with a valid school ID pay {student.price}.
+            </p>
 
             {firstSession && (
               <div className="v2-coaching" data-reveal>
@@ -443,7 +403,7 @@ export default function Home() {
                     {packageSavings > 0 ? ` — save up to ₱${packageSavings.toLocaleString("en-US")}.` : "."}
                   </p>
                 </div>
-                <a href="#visit" className="v2-btn v2-btn--gold">
+                <a href="/join" className="v2-btn v2-btn--gold">
                   Ask about coaching
                   <Icon name="arrow" className="v2-btn__icon" />
                 </a>
@@ -462,7 +422,6 @@ export default function Home() {
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">Fuel bar</p>
                 <h2 id="v2-shakes-title" className="v2-sechead__title">
                   Fuel after
                   <br />
@@ -516,7 +475,6 @@ export default function Home() {
             <div className="v2-wrap">
               <header className="v2-sechead" data-reveal>
                 <div>
-                  <p className="v2-kicker">The community</p>
                   <h2 id="v2-community-title" className="v2-sechead__title">
                     Good energy.
                     <br />
@@ -562,7 +520,6 @@ export default function Home() {
           <div className="v2-wrap">
             <header className="v2-sechead" data-reveal>
               <div>
-                <p className="v2-kicker">Visit Aether</p>
                 <h2 id="v2-visit-title" className="v2-sechead__title">
                   Come find
                   <br />
@@ -650,6 +607,10 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
     </>
   );

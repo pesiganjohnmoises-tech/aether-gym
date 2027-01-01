@@ -89,10 +89,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <SiteChrome nav={<V2Nav />} footer={<V2Footer gym={GYM} />} />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
+        <SiteChrome nav={<V2Nav />} footer={<V2Footer gym={GYM} />}>
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+        </SiteChrome>
         <Analytics />
       </body>
     </html>

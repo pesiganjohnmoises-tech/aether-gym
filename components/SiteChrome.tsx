@@ -3,13 +3,25 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-/** Hides the marketing site nav/footer inside the staff ops app. */
-export default function SiteChrome({ nav, footer }: { nav: ReactNode; footer: ReactNode }) {
+/**
+ * Wraps the page: shows the marketing nav/footer around the public site, and
+ * hides them inside the staff ops app (the page content still renders).
+ */
+export default function SiteChrome({
+  nav,
+  footer,
+  children,
+}: {
+  nav: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
   const pathname = usePathname() ?? "/";
-  if (pathname.startsWith("/ops")) return null;
+  if (pathname.startsWith("/ops")) return <>{children}</>;
   return (
     <>
       {nav}
+      {children}
       {footer}
     </>
   );

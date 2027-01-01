@@ -108,10 +108,10 @@ export default function V2Nav() {
             onClick={() => setOpen(false)}
           >
             <Image
-              src="/images/aether-logo.webp"
+              src="/images/aether-mark.webp"
               alt=""
-              width={500}
-              height={500}
+              width={160}
+              height={160}
               sizes="44px"
               className="v2-nav__logo"
               preload
@@ -130,7 +130,7 @@ export default function V2Nav() {
           </nav>
 
           <div className="v2-nav__actions">
-            <a href={`${prefix}#visit`} className="v2-btn v2-btn--gold v2-nav__cta">
+            <a href="/join" className="v2-btn v2-btn--gold v2-nav__cta">
               Start training
             </a>
             <button
@@ -155,7 +155,7 @@ export default function V2Nav() {
       {open && (
         <div id="v2-mobile-nav" className="v2-mobile">
           <nav className="v2-wrap v2-mobile__inner" aria-label="Homepage sections">
-            <p className="v2-kicker">Aether Gym · Tagudin</p>
+            <p className="v2-kicker">Tagudin, Ilocos Sur</p>
             <div className="v2-mobile__links">
               {links.map((link, index) => (
                 <a
@@ -170,7 +170,7 @@ export default function V2Nav() {
               ))}
             </div>
             <a
-              href={`${prefix}#visit`}
+              href="/join"
               className="v2-btn v2-btn--gold v2-mobile__cta"
               onClick={() => setOpen(false)}
             >
