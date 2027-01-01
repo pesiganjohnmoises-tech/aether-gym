@@ -78,12 +78,6 @@ export default function Home() {
       alt: "Lifter gripping a loaded barbell in a dark gym",
     },
     {
-      title: "Dumbbell work",
-      detail: "Presses, rows, and accessory work for every muscle — whether it's your first week or your next PR.",
-      image: "/images/floor-press.jpg",
-      alt: "Woman curling a heavy dumbbell in a dark gym",
-    },
-    {
       title: "Coaching & form",
       detail: "One-on-one guidance built around your goals, your level, and the lifts you want to master.",
       image: "/images/floor-coach.jpg",
@@ -179,9 +173,10 @@ export default function Home() {
               <div className="v2-hero__frame">
                 <div className="v2-hero__parallax">
                   <Image
-                    src="/images/hero-deadlift.jpg"
-                    alt="Lifter holding a loaded barbell in a dark gym"
+                    src="/images/hero-dumbbell.jpg"
+                    alt="Woman curling a heavy dumbbell in a dark gym"
                     fill
+                    quality={90}
                     sizes="(max-width: 1023px) 92vw, 42vw"
                     className="v2-hero__img"
                     preload

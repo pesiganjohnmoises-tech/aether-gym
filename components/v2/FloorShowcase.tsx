@@ -27,6 +27,7 @@ export default function FloorShowcase({ zones }: { zones: FloorZone[] }) {
               src={zone.image}
               alt={index === active ? zone.alt : ""}
               fill
+              quality={90}
               sizes="(max-width: 899px) 92vw, 48vw"
               className="v2-floor__img"
             />
