@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { login, logout, requireRole } from "./auth";
 import { isOpsError } from "./errors";
-import type { OpsUser, Role } from "./types";
+import type { DeskSaleState, OpsUser, Role } from "./types";
 import { startShift, walkIn, voidWalkIn, sell, endShift, closeShiftByOwner, type SaleItem } from "./shifts";
 import { addMember, renewMember, updateMember, deleteMember } from "./members";
 import { editSale } from "./sales";
@@ -105,7 +105,7 @@ export async function voidWalkInAction(fd: FormData): Promise<void> {
   });
 }
 
-export async function sellAction(fd: FormData): Promise<void> {
+function saleItemsFrom(fd: FormData): SaleItem[] {
   const items: SaleItem[] = [];
   for (const [key, value] of fd.entries()) {
     if (key.startsWith("qty_") && typeof value === "string") {
@@ -113,11 +113,22 @@ export async function sellAction(fd: FormData): Promise<void> {
       if (qty > 0) items.push({ sku: key.slice(4), qty });
     }
   }
+  return items;
+}
+
+export async function sellDeskAction(_prev: DeskSaleState, fd: FormData): Promise<DeskSaleState> {
+  const items = saleItemsFrom(fd);
   const method = f(fd, "method") || "Cash";
-  await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
+  const user = await requireRole("owner", "attendant");
+  try {
     const res = await sell(user, items, method);
-    return `Charged ₱${res.total}.`;
-  });
+    revalidatePath("/ops", "layout");
+    return { ok: true, message: `Charged ₱${res.total}.` };
+  } catch (err) {
+    if (isOpsError(err)) return { ok: false, message: err.message };
+    console.error("Ops action failed (/ops/desk/products):", err);
+    return { ok: false, message: "Unable to save. Please try again." };
+  }
 }
 
 export async function addMemberAction(fd: FormData): Promise<void> {

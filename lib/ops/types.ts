@@ -64,6 +64,8 @@ export type ShiftStats = {
 
 export type ShiftSnapshot = ShiftStats & { id: string; start: string };
 
+export type DeskSaleState = { ok: boolean; message: string } | null;
+
 export type CoachingStatus = "ACTIVE" | "DONE" | "EXPIRED";
 
 export type CoachingView = {
