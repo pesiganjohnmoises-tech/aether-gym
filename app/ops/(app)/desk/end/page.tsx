@@ -9,8 +9,6 @@ import { openShiftFor } from "@/lib/ops/core";
 import { shiftReview } from "@/lib/ops/shifts";
 import { peso } from "@/lib/ops/ui";
 
-export const instant = false;
-
 export default async function EndShiftPage() {
   await connection();
   const user = await requireRole("owner", "attendant");

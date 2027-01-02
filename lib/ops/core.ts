@@ -356,27 +356,29 @@ export async function productNamesMap(sql: Db = opsDb()): Promise<Record<string,
 }
 
 export async function shiftStats(sql: Db, shiftId: string): Promise<ShiftStats> {
-  const names = await productNamesMap(sql);
-  const walkIns: any[] = await sql`
-    SELECT id, check_in_time, fee, payment_method FROM ops_attendance
-    WHERE shift_id = ${shiftId} AND member_id = ${WALK_IN} AND notes <> ${VOID}
-    ORDER BY id
-  `;
-  const lines: any[] = await sql`
-    SELECT sku, product_name, quantity, total_price, payment_method FROM ops_sales
-    WHERE shift_id = ${shiftId} AND status <> ${VOID}
-    ORDER BY id
-  `;
-  const pays: any[] = await sql`
-    SELECT id, date, time, type, member_name, item, amount, method FROM ops_payments
-    WHERE shift_id = ${shiftId} AND upper(status) <> ${VOID}
-    ORDER BY date, time, id
-  `;
-  const exps: any[] = await sql`
-    SELECT id, description, amount, payment_method FROM ops_expenses
-    WHERE shift_id = ${shiftId} AND status <> ${VOID}
-    ORDER BY created_at, id
-  `;
+  const [names, walkIns, lines, pays, exps] = await Promise.all([
+    productNamesMap(sql),
+    sql`
+      SELECT id, check_in_time, fee, payment_method FROM ops_attendance
+      WHERE shift_id = ${shiftId} AND member_id = ${WALK_IN} AND notes <> ${VOID}
+      ORDER BY id
+    `,
+    sql`
+      SELECT sku, product_name, quantity, total_price, payment_method FROM ops_sales
+      WHERE shift_id = ${shiftId} AND status <> ${VOID}
+      ORDER BY id
+    `,
+    sql`
+      SELECT id, date, time, type, member_name, item, amount, method FROM ops_payments
+      WHERE shift_id = ${shiftId} AND upper(status) <> ${VOID}
+      ORDER BY date, time, id
+    `,
+    sql`
+      SELECT id, description, amount, payment_method FROM ops_expenses
+      WHERE shift_id = ${shiftId} AND status <> ${VOID}
+      ORDER BY created_at, id
+    `,
+  ]);
 
   const byProduct: Record<string, { name: string; qty: number; amount: number }> = {};
   lines.forEach((l) => {
@@ -455,8 +457,11 @@ export async function shiftStats(sql: Db, shiftId: string): Promise<ShiftStats> 
 }
 
 export async function shiftSnapshot(sql: Db, shiftId: string): Promise<ShiftSnapshot> {
-  const [s] = await sql`SELECT id, start_time FROM ops_shifts WHERE id = ${shiftId}`;
-  const st = await shiftStats(sql, shiftId);
+  const [rows, st] = await Promise.all([
+    sql`SELECT id, start_time FROM ops_shifts WHERE id = ${shiftId}`,
+    shiftStats(sql, shiftId),
+  ]);
+  const s = rows[0];
   return { id: shiftId, start: s ? formatManilaDateTime(s.start_time) : "", ...st };
 }
 

@@ -5,8 +5,6 @@ import { requireRole } from "@/lib/ops/auth";
 import { getReport } from "@/lib/ops/reports";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 
-export const instant = false;
-
 export default async function ReportsPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");

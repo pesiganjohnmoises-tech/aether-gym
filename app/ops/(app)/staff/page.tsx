@@ -8,8 +8,6 @@ import { formatManilaDateTime } from "@/lib/ops/dates";
 import { first, type OpsPageProps } from "@/lib/ops/ui";
 import { saveStaffAction } from "@/lib/ops/actions";
 
-export const instant = false;
-
 export default async function StaffPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");

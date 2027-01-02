@@ -5,8 +5,6 @@ import { requireRole } from "@/lib/ops/auth";
 import { activity } from "@/lib/ops/core";
 import { first, type OpsPageProps } from "@/lib/ops/ui";
 
-export const instant = false;
-
 export default async function ActivityPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");

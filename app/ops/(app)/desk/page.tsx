@@ -3,14 +3,13 @@ import Link from "next/link";
 import OpsShell from "@/components/ops/OpsShell";
 import DeskNav from "@/components/ops/DeskNav";
 import DeleteWalkInButton from "@/components/ops/DeleteWalkInButton";
+import SubmitButton from "@/components/ops/SubmitButton";
 import { Empty, Pill, Stat } from "@/components/ops/bits";
 import { requireRole } from "@/lib/ops/auth";
 import { openShiftFor } from "@/lib/ops/core";
-import { getDeskData, listShifts, shiftDetail } from "@/lib/ops/shifts";
+import { getDeskHomeData, listShifts, shiftDetail } from "@/lib/ops/shifts";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import { staffExpenseAction, startShiftAction, walkInAction } from "@/lib/ops/actions";
-
-export const instant = false;
 
 export default async function DeskPage({ searchParams }: OpsPageProps) {
   await connection();
@@ -111,9 +110,9 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
         <div className="ops-card">
           <form action={startShiftAction}>
             <input type="hidden" name="_return" value="/ops/desk" />
-            <button type="submit" className="ops-btn ops-btn-primary ops-btn-block">
+            <SubmitButton className="ops-btn ops-btn-primary ops-btn-block" pendingText="Starting…">
               Start shift
-            </button>
+            </SubmitButton>
           </form>
           {last ? (
             <p className="ops-sub mt-3">
@@ -163,7 +162,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
     );
   }
 
-  const data = await getDeskData(user);
+  const data = await getDeskHomeData(user, openShift);
   const shift = data.shift;
 
   return (
@@ -203,9 +202,9 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
                 GCash
               </label>
             </fieldset>
-            <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+            <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Adding walk-in…">
               +1 Walk-in
-            </button>
+            </SubmitButton>
           </form>
           <div className="ops-list mt-3">
             {shift.walkInPayments.length ? (
@@ -287,9 +286,9 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
                 <input className="ops-input" name="notes" />
               </label>
             </div>
-            <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+            <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Recording expense…">
               Record expense
-            </button>
+            </SubmitButton>
           </form>
           {shift.expenses.length ? (
             <div className="ops-list mt-3">

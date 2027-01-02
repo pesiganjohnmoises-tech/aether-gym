@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { endShiftAction } from "@/lib/ops/actions";
 import { peso } from "@/lib/ops/ui";
+import SubmitButton from "@/components/ops/SubmitButton";
 
 export default function EndShiftForm({
   shiftId,
@@ -66,9 +67,9 @@ export default function EndShiftForm({
           <span className="ops-muted"> · expected {peso(expectedCash)}</span>
         ) : null}
       </p>
-      <button type="submit" className="ops-btn ops-btn-danger ops-btn-block mt-3">
+      <SubmitButton className="ops-btn ops-btn-danger ops-btn-block mt-3" pendingText="Submitting shift…">
         Submit shift
-      </button>
+      </SubmitButton>
     </form>
   );
 }

@@ -45,27 +45,29 @@ type PayRow = { date: string; amount: number; type: string; method: string; staf
 type MemRow = { join_date: string; expiry_date: string };
 
 async function loadFinance(since: string, sql: Db) {
-  const attRows: any[] = await sql`
-    SELECT date, member_id, fee, payment_method, notes, staff_id FROM ops_attendance
-    WHERE date >= ${since} ORDER BY id
-  `;
-  const saleRows: any[] = await sql`
-    SELECT date, sku, product_name, quantity, total_price, payment_method, staff_id, time
-    FROM ops_sales
-    WHERE date >= ${since} AND status <> ${VOID} AND transaction_id <> ''
-    ORDER BY date, time, id
-  `;
-  const expRows: any[] = await sql`
-    SELECT date, category, amount, payment_method FROM ops_expenses
-    WHERE status <> ${VOID} AND id <> ''
-    ORDER BY date, created_at, id
-  `;
-  const payRows: any[] = await sql`
-    SELECT date, amount, type, method, staff_id, time FROM ops_payments
-    WHERE date >= ${since} AND upper(status) <> ${VOID} AND id <> ''
-    ORDER BY date, time, id
-  `;
-  const memRows: any[] = await sql`SELECT join_date, expiry_date FROM ops_members WHERE id <> '' ORDER BY created_at, id`;
+  const [attRows, saleRows, expRows, payRows, memRows]: any[][] = await Promise.all([
+    sql`
+      SELECT date, member_id, fee, payment_method, notes, staff_id FROM ops_attendance
+      WHERE date >= ${since} ORDER BY id
+    `,
+    sql`
+      SELECT date, sku, product_name, quantity, total_price, payment_method, staff_id, time
+      FROM ops_sales
+      WHERE date >= ${since} AND status <> ${VOID} AND transaction_id <> ''
+      ORDER BY date, time, id
+    `,
+    sql`
+      SELECT date, category, amount, payment_method FROM ops_expenses
+      WHERE status <> ${VOID} AND id <> ''
+      ORDER BY date, created_at, id
+    `,
+    sql`
+      SELECT date, amount, type, method, staff_id, time FROM ops_payments
+      WHERE date >= ${since} AND upper(status) <> ${VOID} AND id <> ''
+      ORDER BY date, time, id
+    `,
+    sql`SELECT join_date, expiry_date FROM ops_members WHERE id <> '' ORDER BY created_at, id`,
+  ]);
 
   return {
     att: attRows.map((a) => ({
@@ -193,24 +195,38 @@ export async function getDashboard() {
   const last7 = Object.keys(dayMap)
     .sort()
     .map((d) => ({ date: d, sales: money(dayMap[d].sales), expenses: money(dayMap[d].expenses) }));
-  const views = await listMemberViews(sql, t);
-  const names = await productNamesMap(sql);
-  const staff = await staffNamesMap(sql);
-  const inventory = await allProducts(sql);
+  const weekAgo = addDays(t, -7);
+  const [views, names, staff, inventory, coaching, pkgRows, shiftRows, sessionsToday, recentActivity] = await Promise.all([
+    listMemberViews(sql, t),
+    productNamesMap(sql),
+    staffNamesMap(sql),
+    allProducts(sql),
+    activeCoaching(sql),
+    sql`SELECT * FROM ops_coaching_packages WHERE id <> ''`,
+    sql`SELECT * FROM ops_shifts ORDER BY start_time DESC`,
+    deskSessions(sql, t),
+    activity(8, sql),
+  ]);
   const stockBySku: Record<string, (typeof inventory)[number]> = {};
   inventory.forEach((p) => {
     stockBySku[p.sku] = p;
   });
   const expiring = expiringList(views);
-  const coaching = await activeCoaching(sql);
-  const weekAgo = addDays(t, -7);
+  const allPkgViews = (pkgRows as any[]).map((c) => coachingView(c));
 
-  const pkgRows: any[] = await sql`SELECT * FROM ops_coaching_packages WHERE id <> ''`;
-  const allPkgViews = pkgRows.map((c) => coachingView(c));
-
-  const shiftRows: any[] = await sql`SELECT * FROM ops_shifts ORDER BY start_time DESC`;
+  const openStats = new Map<string, Awaited<ReturnType<typeof shiftStats>>>();
+  await Promise.all(
+    (shiftRows as any[])
+      .filter((s) => !s.end_time && str(s.id))
+      .map(async (s) => {
+        const id = str(s.id);
+        openStats.set(id, await shiftStats(sql, id));
+      }),
+  );
   const mappedShifts: ShiftListRow[] = [];
-  for (const s of shiftRows) mappedShifts.push(await shiftRow(s as ShiftRow));
+  for (const s of shiftRows as any[]) {
+    mappedShifts.push(await shiftRow(s as ShiftRow, openStats.get(str(s.id)) ?? null));
+  }
 
   const cashIssues = mappedShifts
     .filter((s) => s.status === "CLOSED" && s.difference !== null && Math.abs(s.difference) >= 1 && s.date >= weekAgo)
@@ -242,7 +258,7 @@ export async function getDashboard() {
       .filter((v) => v.status === "EXPIRED" && v.days != null && v.days >= -7)
       .sort((a, b) => (b.days ?? 0) - (a.days ?? 0))
       .slice(0, 10),
-    coachingToday: await deskSessions(sql, t),
+    coachingToday: sessionsToday,
     coachingBalances: {
       clients: new Set(coaching.map((c) => c.memberId || `client:${c.client}`)).size,
       sessionsLeft: coaching.reduce((s, c) => s + c.remaining, 0),
@@ -284,7 +300,7 @@ export async function getDashboard() {
         date: l.date,
         time: l.time,
       })),
-    recentActivity: await activity(8, sql),
+    recentActivity,
   };
 }
 
@@ -292,11 +308,13 @@ export async function getReport(req: any) {
   const sql = opsDb();
   const today = todayManila();
   const r = rangeFor(str(req.period) || "month", req.from, req.to, today);
-  const data = await loadFinance(r.from, sql);
+  const [data, names, staff, views] = await Promise.all([
+    loadFinance(r.from, sql),
+    productNamesMap(sql),
+    staffNamesMap(sql),
+    listMemberViews(sql, today),
+  ]);
   const T = totals(data, r);
-  const names = await productNamesMap(sql);
-  const staff = await staffNamesMap(sql);
-  const views = await listMemberViews(sql, today);
 
   const byProduct: Record<string, { name: string; qty: number; amount: number }> = {};
   T._lines.forEach((l) => {

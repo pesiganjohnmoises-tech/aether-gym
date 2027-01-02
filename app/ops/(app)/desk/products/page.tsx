@@ -5,10 +5,8 @@ import DeskNav from "@/components/ops/DeskNav";
 import ProductSale from "@/components/ops/ProductSale";
 import { requireRole } from "@/lib/ops/auth";
 import { openShiftFor } from "@/lib/ops/core";
-import { getDeskData } from "@/lib/ops/shifts";
+import { getDeskProductsData } from "@/lib/ops/shifts";
 import { peso } from "@/lib/ops/ui";
-
-export const instant = false;
 
 export default async function ProductsPage() {
   await connection();
@@ -16,7 +14,7 @@ export default async function ProductsPage() {
   const open = await openShiftFor(user);
   if (!open) redirect("/ops/desk");
 
-  const data = await getDeskData(user);
+  const data = await getDeskProductsData(user, open);
 
   return (
     <OpsShell user={user} active="desk">

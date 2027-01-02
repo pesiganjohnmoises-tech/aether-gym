@@ -7,8 +7,6 @@ import { allProducts, stockHistory } from "@/lib/ops/inventory";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import { adjustStockAction, restockAction, saveProductAction } from "@/lib/ops/actions";
 
-export const instant = false;
-
 export default async function InventoryPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");

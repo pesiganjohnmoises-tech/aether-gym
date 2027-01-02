@@ -9,8 +9,6 @@ import { todayManila } from "@/lib/ops/dates";
 import { first, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import { addCoachingSessionAction, completeCoachingSessionAction } from "@/lib/ops/actions";
 
-export const instant = false;
-
 export default async function CoachPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner", "coach");

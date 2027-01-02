@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Db } from "./db";
@@ -94,7 +95,7 @@ export async function login(usernameInput: string, password: string): Promise<Lo
   return { ok: true };
 }
 
-export async function getSessionUser(): Promise<OpsUser | null> {
+export const getSessionUser = cache(async (): Promise<OpsUser | null> => {
   const store = await cookies();
   const token = store.get(OPS_COOKIE)?.value;
   if (!token) return null;
@@ -121,7 +122,7 @@ export async function getSessionUser(): Promise<OpsUser | null> {
 
   const role: Role = row.role === "owner" || row.role === "coach" ? row.role : "attendant";
   return { id: String(row.staff_id), name: str(row.name), role };
-}
+});
 
 export async function requireUser(): Promise<OpsUser> {
   const user = await getSessionUser();

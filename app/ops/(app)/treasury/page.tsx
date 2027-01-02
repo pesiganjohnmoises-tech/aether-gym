@@ -12,8 +12,6 @@ import {
   voidTreasuryAdjustmentAction,
 } from "@/lib/ops/actions";
 
-export const instant = false;
-
 function signedPeso(n: number): string {
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${peso(Math.abs(n))}`;
 }

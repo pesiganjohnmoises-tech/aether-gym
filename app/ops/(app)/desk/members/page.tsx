@@ -5,13 +5,11 @@ import DeskNav from "@/components/ops/DeskNav";
 import { Empty, Pill, memberStatusTone } from "@/components/ops/bits";
 import { requireRole } from "@/lib/ops/auth";
 import { openShiftFor } from "@/lib/ops/core";
-import { getDeskData } from "@/lib/ops/shifts";
+import { getDeskMembersData } from "@/lib/ops/shifts";
 import { checkMembership } from "@/lib/ops/members";
 import { todayManila } from "@/lib/ops/dates";
 import { first, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import { AddMemberForm, RenewMemberForm } from "@/components/ops/MembershipForms";
-
-export const instant = false;
 
 const DESK_HIDDEN_PLANS = new Set(["monthly 8 coaching", "monthly 12 coaching", "monthly 15 coaching"]);
 
@@ -26,8 +24,10 @@ export default async function DeskMembersPage({ searchParams }: OpsPageProps) {
   const msg = first(sp.msg);
   const error = first(sp.error);
 
-  const data = await getDeskData(user);
-  const results = q ? await checkMembership(q, user) : [];
+  const [data, results] = await Promise.all([
+    getDeskMembersData(),
+    q ? checkMembership(q, user) : Promise.resolve([]),
+  ]);
   const pricedPlans = data.plans.filter(
     (p) => p.price > 0 && !DESK_HIDDEN_PLANS.has(p.name.trim().toLowerCase().replace(/\s+/g, " ")),
   );

@@ -14,10 +14,10 @@
   --color-paper: #f4f0e8;
   --color-silver: #b4b8be;
 
-  --font-display: var(--font-anton), Impact, sans-serif;
-  --font-body: var(--font-barlow), system-ui, sans-serif;
-  --font-heading: var(--font-barlow), system-ui, sans-serif;
-  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-display: var(--font-anton, Impact), Impact, sans-serif;
+  --font-body: var(--font-barlow, system-ui), system-ui, sans-serif;
+  --font-heading: var(--font-barlow, system-ui), system-ui, sans-serif;
+  --font-mono: var(--font-space-mono, ui-monospace), ui-monospace, monospace;
 }
 
 :root {

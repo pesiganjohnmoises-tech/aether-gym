@@ -6,8 +6,6 @@ import { requireRole } from "@/lib/ops/auth";
 import { getDashboard } from "@/lib/ops/reports";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 
-export const instant = false;
-
 function compactPeso(n: number): string {
   if (n >= 1000) return `₱${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
   return `₱${Math.round(n)}`;

@@ -1502,3 +1502,58 @@
     border: 0;
   }
 }
+
+/* ---------- Loading skeletons ---------- */
+
+.ops-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 240, 232, 0.06) 25%,
+    rgba(244, 240, 232, 0.13) 50%,
+    rgba(244, 240, 232, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: ops-skeleton-shimmer 1.2s linear infinite;
+}
+.ops-skeleton-title {
+  width: 180px;
+  height: 34px;
+}
+.ops-skeleton-sub {
+  margin-top: 8px;
+  width: 240px;
+  height: 12px;
+}
+.ops-skeleton-line {
+  width: 100%;
+  height: 12px;
+}
+.ops-skeleton-short {
+  width: 42%;
+}
+.ops-skeleton-value {
+  margin-top: 10px;
+  width: 62%;
+  height: 24px;
+}
+.ops-skeleton-block {
+  margin-top: 12px;
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+}
+@keyframes ops-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ops-skeleton {
+    animation: none;
+  }
+}

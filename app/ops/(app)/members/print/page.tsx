@@ -6,8 +6,6 @@ import { listMemberViews } from "@/lib/ops/members";
 import { first, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import type { MemberView } from "@/lib/ops/types";
 
-export const instant = false;
-
 const FILTER_LABELS: Record<string, string> = {
   active: "Active (incl. expiring)",
   urgent: "Expiring & expired",

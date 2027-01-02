@@ -1,6 +1,7 @@
 "use client";
 
 import { voidWalkInAction } from "@/lib/ops/actions";
+import SubmitButton from "@/components/ops/SubmitButton";
 
 export default function DeleteWalkInButton({
   attendanceId,
@@ -20,9 +21,9 @@ export default function DeleteWalkInButton({
     >
       <input type="hidden" name="id" value={attendanceId} />
       <input type="hidden" name="_return" value={returnTo} />
-      <button type="submit" className="ops-btn ops-btn-sm ops-btn-danger">
+      <SubmitButton className="ops-btn ops-btn-sm ops-btn-danger" pendingText="Deleting…">
         Delete
-      </button>
+      </SubmitButton>
     </form>
   );
 }

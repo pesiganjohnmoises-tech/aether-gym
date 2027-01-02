@@ -8,7 +8,6 @@ import {
   getPlans,
   MEMBER_PAY_METHODS,
   openShiftFor,
-  PAY_METHODS,
   productNamesMap,
   retailCash,
   shiftIdFor,
@@ -35,7 +34,7 @@ import {
 } from "./dates";
 import { memberCounts, expiringList, listMemberViews } from "./members";
 import { listProducts } from "./inventory";
-import type { OpsUser, ShiftSnapshot } from "./types";
+import type { OpsUser, ShiftSnapshot, ShiftStats } from "./types";
 import { parseAttendanceId } from "./walkin";
 
 function retailMethod(method: unknown): string {
@@ -68,21 +67,37 @@ async function lockCurrentShift(t: Db, user: OpsUser): Promise<ShiftRow> {
   return rows[0] as ShiftRow;
 }
 
-export async function getDeskData(user: OpsUser) {
+export async function getDeskHomeData(user: OpsUser, open?: { id: string } | null) {
   const sql = opsDb();
-  const s = await currentShift(user, sql);
-  const [snapshot, cfg, products, views, plans, cats] = await Promise.all([
-    shiftSnapshot(sql, s.id),
+  const shift = open ?? (await openShiftFor(user));
+  if (!shift) throw new OpsError("Please start your shift first.", "NO_SHIFT");
+  const [snapshot, cfg, cats] = await Promise.all([
+    shiftSnapshot(sql, shift.id),
     getConfig(sql),
-    listProducts(true, sql),
-    listMemberViews(sql),
-    getPlans(false, sql),
     staffExpenseCategories(sql),
   ]);
   return {
     shift: snapshot,
     walkInFee: cfg.walkInFee,
-    products,
+    expenseMethods: STAFF_EXPENSE_METHODS,
+    categories: cats.filter((c) => c.active),
+  };
+}
+
+export async function getDeskProductsData(user: OpsUser, open?: { id: string } | null) {
+  const sql = opsDb();
+  const shift = open ?? (await openShiftFor(user));
+  if (!shift) throw new OpsError("Please start your shift first.", "NO_SHIFT");
+  const [snapshot, products] = await Promise.all([
+    shiftSnapshot(sql, shift.id),
+    listProducts(true, sql),
+  ]);
+  return { shift: snapshot, products };
+}
+
+export async function getDeskMembersData() {
+  const [views, plans] = await Promise.all([listMemberViews(), getPlans(false)]);
+  return {
     expiring: expiringList(views).slice(0, 25),
     expiredMembers: views
       .filter((v) => v.status === "EXPIRED" && v.days != null && v.days >= -7)
@@ -94,10 +109,7 @@ export async function getDeskData(user: OpsUser) {
       .slice(0, 25),
     activeMembers: memberCounts(views).active,
     plans: plans.map((p) => ({ name: p.name, months: p.months, price: p.price, coaching: p.coaching })),
-    payMethods: PAY_METHODS,
     memberPayMethods: MEMBER_PAY_METHODS,
-    expenseMethods: STAFF_EXPENSE_METHODS,
-    categories: cats.filter((c) => c.active),
   };
 }
 
@@ -310,9 +322,9 @@ export type ShiftListRow = {
   long: boolean;
 };
 
-export async function shiftRow(s: ShiftRow): Promise<ShiftListRow> {
+export async function shiftRow(s: ShiftRow, stats?: ShiftStats | null): Promise<ShiftListRow> {
   const open = !s.end_time;
-  const st = open ? await shiftStats(opsDb(), s.id) : null;
+  const st = open ? (stats ?? (await shiftStats(opsDb(), s.id))) : null;
   const hours = open ? (Date.now() - new Date(s.start_time).getTime()) / 3600000 : 0;
   const cashCounted = s.cash_counted;
   return {

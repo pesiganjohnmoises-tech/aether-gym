@@ -11,8 +11,6 @@ import { todayManila } from "@/lib/ops/dates";
 import { first, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import type { MemberView } from "@/lib/ops/types";
 
-export const instant = false;
-
 const FILTERS = [
   { id: "active", label: "Active" },
   { id: "urgent", label: "Urgent" },

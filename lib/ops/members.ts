@@ -61,9 +61,11 @@ export function memberView(m: any, today: string, soonDays: number): MemberView 
 }
 
 export async function listMemberViews(sql: Db = opsDb(), today: string = todayManila()): Promise<MemberView[]> {
-  const cfg = await getConfig(sql);
-  const rows: any[] = await sql`SELECT * FROM ops_members ORDER BY created_at, id`;
-  return rows.filter((m) => str(m.id)).map((m) => memberView(m, today, cfg.expiringDays));
+  const [cfg, rows] = await Promise.all([
+    getConfig(sql),
+    sql`SELECT * FROM ops_members ORDER BY created_at, id`,
+  ]);
+  return (rows as any[]).filter((m) => str(m.id)).map((m) => memberView(m, today, cfg.expiringDays));
 }
 
 export function memberCounts(views: MemberView[]) {
@@ -86,10 +88,23 @@ export function expiringList(views: MemberView[]): MemberView[] {
 export async function searchMembers(query: string, sql: Db = opsDb()): Promise<MemberView[]> {
   const q = str(query).toLowerCase();
   if (q.length < 2) return [];
-  const views = await listMemberViews(sql);
-  return views
-    .filter((m) => m.name.toLowerCase().includes(q) || m.phone.includes(q) || m.id.toLowerCase().includes(q))
-    .slice(0, 15);
+  const [cfg, rows] = await Promise.all([
+    getConfig(sql),
+    sql`
+      SELECT * FROM ops_members
+      WHERE id <> '' AND (
+        POSITION(${q} IN lower(name)) > 0
+        OR POSITION(${q} IN lower(phone)) > 0
+        OR POSITION(${q} IN lower(id)) > 0
+      )
+      ORDER BY name
+      LIMIT 15
+    `,
+  ]);
+  const today = todayManila();
+  return (rows as any[])
+    .filter((m) => str(m.id))
+    .map((m) => memberView(m, today, cfg.expiringDays));
 }
 
 /** Read-only lookup for the desk. The owner also sees remaining coaching sessions. */

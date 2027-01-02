@@ -4,6 +4,7 @@ import { useState } from "react";
 import { expiryFor, renewalStart, validDate } from "@/lib/ops/dates";
 import { addMemberAction, renewMemberAction } from "@/lib/ops/actions";
 import { peso, shortDate } from "@/lib/ops/ui";
+import SubmitButton from "@/components/ops/SubmitButton";
 
 export type MembershipPlanOption = {
   name: string;
@@ -100,9 +101,9 @@ export function AddMemberForm({
         {plan ? ` · ${peso(plan.price)}` : ""}
         {plan?.coaching ? ` · +${plan.coaching} coaching sessions` : ""}
       </p>
-      <button type="submit" className="ops-btn ops-btn-primary ops-btn-block mt-3">
+      <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Adding member…">
         Add member
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -173,9 +174,9 @@ export function RenewMemberForm({
           Ends <b>{end ? shortDate(end) : "—"}</b>
           {plan ? ` · ${peso(plan.price)}` : ""}
         </span>
-        <button type="submit" className="ops-btn ops-btn-primary ops-btn-block">
+        <SubmitButton className="ops-btn ops-btn-primary ops-btn-block" pendingText="Renewing…">
           Renew
-        </button>
+        </SubmitButton>
       </div>
     </form>
   );

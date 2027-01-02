@@ -7,8 +7,6 @@ import { listSales } from "@/lib/ops/sales";
 import { first, peso, shortDate, type OpsPageProps } from "@/lib/ops/ui";
 import { editSaleAction } from "@/lib/ops/actions";
 
-export const instant = false;
-
 export default async function SalesPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { logoutAction } from "@/lib/ops/actions";
 import type { OpsUser, Role } from "@/lib/ops/types";
+
+const OpsShellContext = createContext(false);
 
 type NavItem = { id: string; href: string; label: string; roles: Role[] };
 type NavGroup = { title: string; items: NavItem[] };
@@ -240,12 +242,13 @@ export default function OpsShell({
   children,
 }: {
   user: OpsUser;
-  active: string;
+  active?: string;
   msg?: string;
   error?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname() ?? "";
+  const nested = useContext(OpsShellContext);
   const isOwner = user.role === "owner";
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -307,11 +310,28 @@ export default function OpsShell({
     </>
   );
 
+  // The shared (app) layout owns the real shell; page-level wrappers only
+  // contribute their notices inside it.
+  if (nested) {
+    return (
+      <>
+        {notices}
+        {children}
+      </>
+    );
+  }
+
+  if (pathname.startsWith("/ops/members/print")) return <>{children}</>;
+
+  const currentActive =
+    active ?? (pathname.startsWith("/ops/desk") ? "desk" : pathname.split("/")[2] ?? "");
+
   // Attendants and coaches have one destination; keep their simple top bar.
   if (!isOwner) {
     const links = NAV.filter((n) => n.roles.includes(user.role));
     return (
-      <div className="ops-shell">
+      <OpsShellContext.Provider value={true}>
+        <div className="ops-shell">
         <header className="ops-top">
           <div className="ops-top-inner">
             <Link href="/ops" className="ops-brand">
@@ -331,7 +351,7 @@ export default function OpsShell({
           {links.length > 1 ? (
             <nav className="ops-nav" aria-label="Ops sections">
               {links.map((n) => (
-                <Link key={n.id} href={n.href} aria-current={active === n.id ? "page" : undefined}>
+                <Link key={n.id} href={n.href} aria-current={currentActive === n.id ? "page" : undefined}>
                   {n.label}
                 </Link>
               ))}
@@ -342,11 +362,13 @@ export default function OpsShell({
           {notices}
           {children}
         </div>
-      </div>
+        </div>
+      </OpsShellContext.Provider>
     );
   }
 
   return (
+    <OpsShellContext.Provider value={true}>
     <div className={`ops-shell ops-shell-v2${collapsed ? " is-collapsed" : ""}${drawerOpen ? " drawer-open" : ""}`}>
       <header className="ops-mobile-bar">
         <button
@@ -400,7 +422,7 @@ export default function OpsShell({
                   key={item.id}
                   href={item.href}
                   className="ops-nav-item"
-                  aria-current={active === item.id ? "page" : undefined}
+                  aria-current={currentActive === item.id ? "page" : undefined}
                   aria-label={item.label}
                   title={collapsed ? item.label : undefined}
                 >
@@ -440,5 +462,6 @@ export default function OpsShell({
         </div>
       </div>
     </div>
+    </OpsShellContext.Provider>
   );
 }

@@ -15,8 +15,6 @@ import {
 } from "@/lib/ops/actions";
 import type { CoachingView } from "@/lib/ops/types";
 
-export const instant = false;
-
 const STATUS_FILTERS = [
   { id: "", label: "All" },
   { id: "ACTIVE", label: "Active" },

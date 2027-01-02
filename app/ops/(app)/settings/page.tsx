@@ -5,8 +5,6 @@ import { getSettings } from "@/lib/ops/core";
 import { first, type OpsPageProps } from "@/lib/ops/ui";
 import { saveSettingsAction } from "@/lib/ops/actions";
 
-export const instant = false;
-
 export default async function SettingsPage({ searchParams }: OpsPageProps) {
   await connection();
   const user = await requireRole("owner");
