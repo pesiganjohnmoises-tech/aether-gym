@@ -33,6 +33,10 @@
   gap: 0;
 }
 
+.ops-desk .ops-card > summary {
+  min-height: 44px;
+}
+
 .desk-choice {
   display: flex;
   flex-wrap: wrap;
