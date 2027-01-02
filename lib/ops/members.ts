@@ -85,6 +85,21 @@ export function expiringList(views: MemberView[]): MemberView[] {
     .sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
 }
 
+/** Active-status members expiring today through the next `days` days. */
+export async function upcomingExpiringMembers(days = 7, sql: Db = opsDb()): Promise<MemberView[]> {
+  const today = todayManila();
+  const end = addDays(today, days);
+  const rows: any[] = await sql`
+    SELECT * FROM ops_members
+    WHERE lower(status) = 'active'
+      AND expiry_date IS NOT NULL
+      AND expiry_date >= ${today}::date
+      AND expiry_date <= ${end}::date
+    ORDER BY expiry_date, name
+  `;
+  return rows.filter((m) => str(m.id)).map((m) => memberView(m, today, days));
+}
+
 export async function searchMembers(query: string, sql: Db = opsDb()): Promise<MemberView[]> {
   const q = str(query).toLowerCase();
   if (q.length < 2) return [];

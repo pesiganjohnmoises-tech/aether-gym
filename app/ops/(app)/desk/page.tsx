@@ -164,6 +164,7 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
 
   const data = await getDeskHomeData(user, openShift);
   const shift = data.shift;
+  const expenseOpen = first(sp.open) === "expense";
 
   return (
     <OpsShell user={user} active="desk" msg={msg} error={error}>
@@ -222,6 +223,35 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           </div>
         </div>
 
+        <div id="expiring" className="ops-card mt-3">
+          <div className="ops-card-title">
+            <h2>Expiring in next 7 days</h2>
+            <span className="ops-muted">
+              {data.upcomingExpiring.length} member{data.upcomingExpiring.length === 1 ? "" : "s"}
+            </span>
+          </div>
+          {data.upcomingExpiring.length ? (
+            <div className="ops-list">
+              {data.upcomingExpiring.map((m) => (
+                <div className="ops-item" key={m.id}>
+                  <div className="ops-item-main">
+                    <b>{m.name}</b>
+                    <small>
+                      {m.phone} · {m.plan || "no plan"} · expires {shortDate(m.expiry)}
+                      {m.days != null
+                        ? ` (${m.days === 0 ? "today" : `${m.days} day${m.days === 1 ? "" : "s"} left`})`
+                        : ""}
+                    </small>
+                  </div>
+                  {m.days != null ? <Pill tone="warn">{m.days === 0 ? "TODAY" : `${m.days}D`}</Pill> : null}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Empty>No members expiring in the next 7 days.</Empty>
+          )}
+        </div>
+
         {shift.payments.length ? (
           <div className="ops-card mt-3">
             <div className="ops-card-title">
@@ -245,64 +275,66 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
           </div>
         ) : null}
 
-        <div id="expense" className="ops-card mt-3">
-          <div className="ops-card-title">
-            <h2>Staff expense</h2>
-            <span className="ops-muted">Recorded under this shift</span>
+        <details id="expense" className="ops-card mt-3" open={expenseOpen}>
+          <summary>
+            Staff expense{shift.expenses.length ? ` (${shift.expenses.length})` : ""}
+          </summary>
+          <div className="ops-details-body">
+            <p className="ops-muted mb-2">Recorded under this shift</p>
+            <form action={staffExpenseAction}>
+              <input type="hidden" name="_return" value="/ops/desk?open=expense#expense" />
+              <div className="ops-form-stack">
+                <label className="ops-field">
+                  <span className="ops-label">Category</span>
+                  <select className="ops-select" name="categoryId" required>
+                    {data.categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ops-field">
+                  <span className="ops-label">Description</span>
+                  <input className="ops-input" name="description" required placeholder="e.g. Tissue, alcohol" />
+                </label>
+                <label className="ops-field">
+                  <span className="ops-label">Amount</span>
+                  <input className="ops-input" type="number" name="amount" min="0.01" step="0.01" required inputMode="decimal" />
+                </label>
+                <label className="ops-field">
+                  <span className="ops-label">Paid with</span>
+                  <select className="ops-select" name="method" defaultValue="Cash">
+                    {data.expenseMethods.map((x) => (
+                      <option key={x} value={x}>
+                        {x}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ops-field">
+                  <span className="ops-label">Notes</span>
+                  <input className="ops-input" name="notes" />
+                </label>
+              </div>
+              <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Recording expense…">
+                Record expense
+              </SubmitButton>
+            </form>
+            {shift.expenses.length ? (
+              <div className="ops-list mt-3">
+                {shift.expenses.map((e, i) => (
+                  <div className="ops-item" key={i}>
+                    <span>{e.description}</span>
+                    <span>
+                      {e.method} · <b>{peso(e.amount)}</b>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
-          <form action={staffExpenseAction}>
-            <input type="hidden" name="_return" value="/ops/desk#expense" />
-            <div className="ops-form-stack">
-              <label className="ops-field">
-                <span className="ops-label">Category</span>
-                <select className="ops-select" name="categoryId" required>
-                  {data.categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Description</span>
-                <input className="ops-input" name="description" required placeholder="e.g. Tissue, alcohol" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Amount</span>
-                <input className="ops-input" type="number" name="amount" min="0.01" step="0.01" required inputMode="decimal" />
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Paid with</span>
-                <select className="ops-select" name="method" defaultValue="Cash">
-                  {data.expenseMethods.map((x) => (
-                    <option key={x} value={x}>
-                      {x}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="ops-field">
-                <span className="ops-label">Notes</span>
-                <input className="ops-input" name="notes" />
-              </label>
-            </div>
-            <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Recording expense…">
-              Record expense
-            </SubmitButton>
-          </form>
-          {shift.expenses.length ? (
-            <div className="ops-list mt-3">
-              {shift.expenses.map((e, i) => (
-                <div className="ops-item" key={i}>
-                  <span>{e.description}</span>
-                  <span>
-                    {e.method} · <b>{peso(e.amount)}</b>
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        </details>
 
         <DeskNav active="home" />
       </div>

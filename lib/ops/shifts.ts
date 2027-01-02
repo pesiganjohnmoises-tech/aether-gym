@@ -32,7 +32,7 @@ import {
   str,
   todayManila,
 } from "./dates";
-import { memberCounts, expiringList, listMemberViews } from "./members";
+import { memberCounts, expiringList, listMemberViews, upcomingExpiringMembers } from "./members";
 import { listProducts } from "./inventory";
 import type { OpsUser, ShiftSnapshot, ShiftStats } from "./types";
 import { parseAttendanceId } from "./walkin";
@@ -71,16 +71,18 @@ export async function getDeskHomeData(user: OpsUser, open?: { id: string } | nul
   const sql = opsDb();
   const shift = open ?? (await openShiftFor(user));
   if (!shift) throw new OpsError("Please start your shift first.", "NO_SHIFT");
-  const [snapshot, cfg, cats] = await Promise.all([
+  const [snapshot, cfg, cats, upcomingExpiring] = await Promise.all([
     shiftSnapshot(sql, shift.id),
     getConfig(sql),
     staffExpenseCategories(sql),
+    upcomingExpiringMembers(7, sql),
   ]);
   return {
     shift: snapshot,
     walkInFee: cfg.walkInFee,
     expenseMethods: STAFF_EXPENSE_METHODS,
     categories: cats.filter((c) => c.active),
+    upcomingExpiring,
   };
 }
 
