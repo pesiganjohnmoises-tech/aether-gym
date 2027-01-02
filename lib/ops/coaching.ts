@@ -340,6 +340,80 @@ export async function listCoaching(req: any) {
   return { packages: list, balances, coaches: cfg.coachList, payMethods: PAY_METHODS };
 }
 
+export type CoachingClearOptions = {
+  dryRun?: boolean;
+  sessionsOnly?: boolean;
+  reason?: string;
+};
+
+export type CoachingClearResult = {
+  dryRun: boolean;
+  sessionsOnly: boolean;
+  sessions: number;
+  packages: number;
+  deletedSessions: number;
+  deletedPackages: number;
+  packageList: { id: string; client: string; packageName: string; status: string; remaining: number }[];
+};
+
+/**
+ * Clears coaching records. By default previews only; pass dryRun: false to
+ * delete. sessionsOnly: true deletes only sessions and leaves packages.
+ * Owner-only; each run that deletes anything writes one audit entry.
+ */
+export async function clearCoachingData(user: OpsUser, opts: CoachingClearOptions = {}): Promise<CoachingClearResult> {
+  if (user.role !== "owner") throw new OpsError("Only the owner can delete coaching records.");
+  const dryRun = opts.dryRun !== false;
+  const sessionsOnly = opts.sessionsOnly === true;
+  const reason = str(opts.reason) || (sessionsOnly ? "Delete all coaching sessions" : "Delete all coaching records");
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const sessionRows: any[] = await t`SELECT id FROM ops_coaching_sessions ORDER BY id FOR UPDATE`;
+    const packageRows: any[] = sessionsOnly
+      ? []
+      : await t`SELECT * FROM ops_coaching_packages ORDER BY date, id FOR UPDATE`;
+    const result: CoachingClearResult = {
+      dryRun,
+      sessionsOnly,
+      sessions: sessionRows.length,
+      packages: packageRows.length,
+      deletedSessions: 0,
+      deletedPackages: 0,
+      packageList: packageRows.map((p) => ({
+        id: str(p.id),
+        client: str(p.client_name),
+        packageName: str(p.package_name),
+        status: str(p.status),
+        remaining: Math.max(0, num(p.sessions_total) - num(p.sessions_used)),
+      })),
+    };
+    if (dryRun || (sessionRows.length === 0 && packageRows.length === 0)) return result;
+
+    if (sessionRows.length) {
+      const deleted: any[] = await t`DELETE FROM ops_coaching_sessions RETURNING id`;
+      result.deletedSessions = deleted.length;
+    }
+    if (!sessionsOnly && packageRows.length) {
+      const deleted: any[] = await t`DELETE FROM ops_coaching_packages RETURNING id`;
+      result.deletedPackages = deleted.length;
+    }
+    await audit(
+      t,
+      user,
+      sessionsOnly ? "COACHING_SESSIONS_CLEARED" : "COACHING_CLEARED",
+      "Coaching",
+      sessionsOnly ? "sessions" : "all",
+      sessionsOnly
+        ? `Deleted ${result.deletedSessions} coaching session(s)`
+        : `Deleted ${result.deletedPackages} coaching package(s) and ${result.deletedSessions} coaching session(s)`,
+      { sessions: result.deletedSessions, packages: result.deletedPackages, packageList: result.packageList, sessionsOnly },
+      reason,
+    );
+    return result;
+  });
+}
+
 export async function addCoachingPackage(user: OpsUser, req: any) {
   const sql = opsDb();
   return sql.begin(async (tx) => {

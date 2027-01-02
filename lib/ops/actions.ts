@@ -14,6 +14,7 @@ import { saveProduct, restock, adjustStock } from "./inventory";
 import {
   addCoachingPackage,
   addCoachingSession,
+  clearCoachingData,
   coachingPayment,
   completeCoachingSession,
   updateCoachingPackage,
@@ -353,6 +354,20 @@ export async function updateCoachingPackageAction(fd: FormData): Promise<void> {
   await runAction(fd, "/ops/coaching", ["owner"], async (user) => {
     await updateCoachingPackage(user, req);
     return "Coaching package updated.";
+  });
+}
+
+export async function clearCoachingDataAction(fd: FormData): Promise<void> {
+  const mode = f(fd, "mode");
+  const confirm = f(fd, "confirm");
+  await runAction(fd, "/ops/coaching", ["owner"], async (user) => {
+    const res = await clearCoachingData(user, {
+      sessionsOnly: mode === "sessions",
+      dryRun: confirm !== "DELETE",
+    });
+    return res.dryRun
+      ? `Dry run: ${res.sessions} coaching session(s) and ${res.packages} package(s) would be deleted. Nothing deleted.`
+      : `Deleted ${res.deletedSessions} coaching session(s) and ${res.deletedPackages} package(s).`;
   });
 }
 

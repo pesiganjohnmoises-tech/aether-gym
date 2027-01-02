@@ -10,7 +10,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:import": "node --env-file=.env.local scripts/import-sheets.mjs",
     "ops:bootstrap": "node --env-file=.env.local scripts/bootstrap-owner.mjs",
-    "ops:cleanup-expired": "node --env-file=.env.local scripts/cleanup-expired-members.mjs"
+    "ops:cleanup-expired": "node --env-file=.env.local scripts/cleanup-expired-members.mjs",
+    "ops:clear-coaching": "node --env-file=.env.local scripts/clear-coaching.mjs"
   },
   "dependencies": {
     "@neon/config": "^1.19.0",
