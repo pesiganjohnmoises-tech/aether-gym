@@ -1,0 +1,65 @@
+/* Owner Treasury page */
+
+.treasury-page .ops-input,
+.treasury-page .ops-select,
+.treasury-page .ops-textarea {
+  font-size: 16px;
+  min-height: 48px;
+}
+.treasury-page .ops-btn {
+  font-size: 16px;
+  min-height: 48px;
+}
+
+.treasury-balances {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.treasury-card {
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-ink-soft);
+  min-width: 0;
+}
+.treasury-card.is-total {
+  border-color: rgba(201, 162, 90, 0.45);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(201, 162, 90, 0.12), transparent 55%),
+    var(--color-ink-soft);
+}
+.treasury-card > span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(244, 240, 232, 0.5);
+}
+.treasury-card b {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.treasury-card small {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(244, 240, 232, 0.55);
+}
+
+.treasury-movement-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.treasury-in {
+  color: #86efac;
+}
+.treasury-out {
+  color: #fca5a5;
+}

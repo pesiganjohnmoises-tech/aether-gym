@@ -21,6 +21,7 @@ import {
 } from "./coaching";
 import { saveStaff } from "./staff";
 import { saveSettings } from "./core";
+import { saveTreasurySettings, saveTreasuryAdjustment, voidTreasuryAdjustment } from "./treasury";
 
 function f(fd: FormData, name: string): string {
   const v = fd.get(name);
@@ -368,6 +369,41 @@ export async function clearCoachingDataAction(fd: FormData): Promise<void> {
     return res.dryRun
       ? `Dry run: ${res.sessions} coaching session(s) and ${res.packages} package(s) would be deleted. Nothing deleted.`
       : `Deleted ${res.deletedSessions} coaching session(s) and ${res.deletedPackages} package(s).`;
+  });
+}
+
+export async function saveTreasurySettingsAction(fd: FormData): Promise<void> {
+  const req = {
+    openingDate: f(fd, "openingDate"),
+    openingCash: f(fd, "openingCash"),
+    openingGcash: f(fd, "openingGcash"),
+  };
+  await runAction(fd, "/ops/treasury", ["owner"], async (user) => {
+    await saveTreasurySettings(user, req);
+    return "Opening balances saved.";
+  });
+}
+
+export async function saveTreasuryAdjustmentAction(fd: FormData): Promise<void> {
+  const req = {
+    date: f(fd, "date"),
+    account: f(fd, "account"),
+    direction: f(fd, "direction"),
+    amount: f(fd, "amount"),
+    reason: f(fd, "reason"),
+    notes: f(fd, "notes"),
+  };
+  await runAction(fd, "/ops/treasury", ["owner"], async (user) => {
+    const a = await saveTreasuryAdjustment(user, req);
+    return `Adjustment saved: ${a.amount > 0 ? "+" : "−"}₱${Math.abs(a.amount)} ${a.account}.`;
+  });
+}
+
+export async function voidTreasuryAdjustmentAction(fd: FormData): Promise<void> {
+  const req = { id: f(fd, "id"), reason: f(fd, "reason") };
+  await runAction(fd, "/ops/treasury", ["owner"], async (user) => {
+    await voidTreasuryAdjustment(user, req);
+    return "Adjustment voided.";
   });
 }
 

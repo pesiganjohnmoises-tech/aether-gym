@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SwRegister from "@/components/ops/SwRegister";
 import "./ops.css";
 import "./desk.css";
+import "./treasury.css";
 
 export const metadata: Metadata = {
   title: "Gym Ops",

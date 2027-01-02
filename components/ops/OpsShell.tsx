@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { id: "shifts", href: "/ops/shifts", label: "Shifts", roles: ["owner"] },
   { id: "staff", href: "/ops/staff", label: "Staff", roles: ["owner"] },
   { id: "reports", href: "/ops/reports", label: "Reports", roles: ["owner"] },
+  { id: "treasury", href: "/ops/treasury", label: "Treasury", roles: ["owner"] },
   { id: "settings", href: "/ops/settings", label: "Settings", roles: ["owner"] },
   { id: "activity", href: "/ops/activity", label: "Activity", roles: ["owner"] },
 ];
@@ -37,7 +38,7 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Operations",
-    items: NAV.filter((n) => ["shifts", "staff", "reports"].includes(n.id)),
+    items: NAV.filter((n) => ["shifts", "staff", "reports", "treasury"].includes(n.id)),
   },
   {
     title: "System",
@@ -144,6 +145,14 @@ function Icon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M4 20V10M10 20V4M16 20v-7M2 20h20" />
+        </svg>
+      );
+    case "treasury":
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <circle cx="12" cy="12" r="2.5" />
+          <path d="M6 10v4M18 10v4" />
         </svg>
       );
     case "settings":
