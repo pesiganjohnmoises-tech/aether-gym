@@ -319,13 +319,15 @@ export default function OpsShell({
               </form>
             </div>
           </div>
-          <nav className="ops-nav" aria-label="Ops sections">
-            {links.map((n) => (
-              <Link key={n.id} href={n.href} aria-current={active === n.id ? "page" : undefined}>
-                {n.label}
-              </Link>
-            ))}
-          </nav>
+          {links.length > 1 ? (
+            <nav className="ops-nav" aria-label="Ops sections">
+              {links.map((n) => (
+                <Link key={n.id} href={n.href} aria-current={active === n.id ? "page" : undefined}>
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
         </header>
         <div className="ops-main">
           {notices}

@@ -101,30 +101,19 @@ export async function getDeskData(user: OpsUser) {
   };
 }
 
-export async function walkIn(user: OpsUser, delta: number, paymentMethod: unknown) {
-  if (delta !== 1 && delta !== -1) throw new OpsError("Invalid walk-in count.");
+export async function walkIn(user: OpsUser, paymentMethod: unknown) {
   const method = retailMethod(paymentMethod);
   const sql = opsDb();
   return sql.begin(async (tx) => {
     const t = tx as unknown as Db;
     const s = await lockCurrentShift(t, user);
-    if (delta > 0) {
-      const cfg = await getConfig(t);
-      const now = new Date();
-      const mp = manilaParts(now);
-      await t`
-        INSERT INTO ops_attendance (date, member_id, member_name, check_in_time, staff_id, shift_id, fee, payment_method)
-        VALUES (${mp.date}, ${WALK_IN}, 'Walk-in', ${now}, ${user.id}, ${s.id}, ${money(cfg.walkInFee)}, ${method})
-      `;
-    } else {
-      const rows: any[] = await t`
-        SELECT id FROM ops_attendance
-        WHERE shift_id = ${s.id} AND member_id = ${WALK_IN} AND notes <> ${VOID}
-        ORDER BY id DESC LIMIT 1 FOR UPDATE
-      `;
-      if (!rows[0]) throw new OpsError("There are no walk-ins to remove.");
-      await t`UPDATE ops_attendance SET notes = ${VOID} WHERE id = ${rows[0].id}`;
-    }
+    const cfg = await getConfig(t);
+    const now = new Date();
+    const mp = manilaParts(now);
+    await t`
+      INSERT INTO ops_attendance (date, member_id, member_name, check_in_time, staff_id, shift_id, fee, payment_method)
+      VALUES (${mp.date}, ${WALK_IN}, 'Walk-in', ${now}, ${user.id}, ${s.id}, ${money(cfg.walkInFee)}, ${method})
+    `;
     return { shift: await shiftSnapshot(t, s.id) };
   });
 }

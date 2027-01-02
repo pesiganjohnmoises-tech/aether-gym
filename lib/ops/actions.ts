@@ -90,11 +90,10 @@ export async function startShiftAction(fd: FormData): Promise<void> {
 }
 
 export async function walkInAction(fd: FormData): Promise<void> {
-  const delta = Number(f(fd, "delta"));
   const method = f(fd, "method") || "Cash";
   await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
-    await walkIn(user, delta, method);
-    return delta > 0 ? "Walk-in recorded." : "Walk-in removed.";
+    await walkIn(user, method);
+    return "Walk-in recorded.";
   });
 }
 
