@@ -10,6 +10,7 @@ import {
   shiftIdFor,
 } from "./core";
 import {
+  addDays,
   dateStr,
   daysBetween,
   expiryFor,
@@ -24,6 +25,7 @@ import {
 } from "./dates";
 import type { MemberStatus, MemberView, OpsUser, Plan } from "./types";
 import { activeCoaching } from "./coaching";
+import { cleanupExpiredCandidates, EXPIRED_CLEANUP_DAYS } from "./members-cleanup";
 
 export function cleanPhone(p: unknown): string {
   return str(p).replace(/[\s-]/g, "");
@@ -286,6 +288,91 @@ export async function deleteMember(user: OpsUser, req: any) {
     );
   });
   return { name: str(m.name) };
+}
+
+export type ExpiredCleanupOptions = {
+  days?: number;
+  dryRun?: boolean;
+  reason?: string;
+  today?: string;
+};
+
+export type ExpiredCleanupPreview = {
+  id: string;
+  name: string;
+  phone: string;
+  plan: string;
+  expiry: string;
+  days: number;
+};
+
+export type ExpiredCleanupResult = {
+  dryRun: boolean;
+  days: number;
+  today: string;
+  cutoff: string;
+  count: number;
+  deleted: number;
+  members: ExpiredCleanupPreview[];
+};
+
+/**
+ * Removes (or previews, by default) active-status members whose expiry is more
+ * than `days` days before today. Dry-run is the default; pass dryRun: false to
+ * delete. Every deleted row gets its own MEMBER_DELETED audit entry.
+ */
+export async function cleanupExpiredMembers(
+  user: OpsUser,
+  opts: ExpiredCleanupOptions = {},
+): Promise<ExpiredCleanupResult> {
+  if (user.role !== "owner") throw new OpsError("Only the owner can clean up expired members.");
+  const days = opts.days ?? EXPIRED_CLEANUP_DAYS;
+  if (!Number.isInteger(days) || days < 1) throw new OpsError("Days must be a whole number of at least 1.");
+  const dryRun = opts.dryRun !== false;
+  const reason = str(opts.reason) || `Expired over ${days} days cleanup`;
+  const today = validDate(str(opts.today)) ? str(opts.today) : todayManila();
+  const cutoff = addDays(today, -days);
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const cfg = await getConfig(t);
+    const rows: any[] = await t`SELECT * FROM ops_members ORDER BY created_at, id FOR UPDATE`;
+    const rowById = new Map(rows.filter((m) => str(m.id)).map((m) => [str(m.id), m]));
+    const views = rows.filter((m) => str(m.id)).map((m) => memberView(m, today, cfg.expiringDays));
+    const targets = cleanupExpiredCandidates(views, days);
+    const result: ExpiredCleanupResult = {
+      dryRun,
+      days,
+      today,
+      cutoff,
+      count: targets.length,
+      deleted: 0,
+      members: targets.map((v) => ({
+        id: v.id,
+        name: v.name,
+        phone: v.phone,
+        plan: v.plan,
+        expiry: v.expiry,
+        days: v.days as number,
+      })),
+    };
+    if (dryRun || !targets.length) return result;
+    for (const v of targets) {
+      await t`DELETE FROM ops_members WHERE id = ${v.id}`;
+      await audit(
+        t,
+        user,
+        "MEMBER_DELETED",
+        "Member",
+        v.id,
+        `Deleted member ${v.name} (${v.plan || "no plan"}, expiry ${v.expiry || "—"}) · expired cleanup >${days}d`,
+        { member: rowById.get(v.id), cleanup: { days, cutoff, today } },
+        reason,
+      );
+    }
+    result.deleted = targets.length;
+    return result;
+  });
 }
 
 export async function updateMember(user: OpsUser, req: any) {

@@ -6,7 +6,8 @@ import { login, logout, requireRole } from "./auth";
 import { isOpsError } from "./errors";
 import type { DeskSaleState, OpsUser, Role } from "./types";
 import { startShift, walkIn, voidWalkIn, sell, endShift, closeShiftByOwner, type SaleItem } from "./shifts";
-import { addMember, renewMember, updateMember, deleteMember } from "./members";
+import { addMember, renewMember, updateMember, deleteMember, cleanupExpiredMembers } from "./members";
+import { EXPIRED_CLEANUP_DAYS } from "./members-cleanup";
 import { editSale } from "./sales";
 import { saveExpense, saveStaffExpenseCategory, staffExpense } from "./expenses";
 import { saveProduct, restock, adjustStock } from "./inventory";
@@ -207,6 +208,17 @@ export async function deleteMemberAction(fd: FormData): Promise<void> {
   await runAction(fd, "/ops/members", ["owner"], async (user) => {
     await deleteMember(user, req);
     return "Member deleted.";
+  });
+}
+
+export async function cleanupExpiredMembersAction(fd: FormData): Promise<void> {
+  const days = Number(f(fd, "days") || EXPIRED_CLEANUP_DAYS);
+  const confirm = f(fd, "confirm");
+  await runAction(fd, "/ops/members", ["owner"], async (user) => {
+    const res = await cleanupExpiredMembers(user, { days, dryRun: confirm !== "DELETE" });
+    return res.dryRun
+      ? `Dry run: ${res.count} member(s) expired more than ${res.days} days. Nothing deleted.`
+      : `Deleted ${res.deleted} expired member(s).`;
   });
 }
 
