@@ -57,7 +57,7 @@ export type ShiftStats = {
   totalSales: number;
   expectedCash: number;
   byProduct: { name: string; qty: number; amount: number }[];
-  walkInPayments: { time: string; amount: number; method: string }[];
+  walkInPayments: { id: string; time: string; amount: number; method: string }[];
   payments: { time: string; name: string; item: string; amount: number; method: string; type: string }[];
   expenses: { description: string; amount: number; method: string }[];
 };

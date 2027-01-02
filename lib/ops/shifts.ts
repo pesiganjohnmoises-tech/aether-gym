@@ -36,6 +36,7 @@ import {
 import { memberCounts, expiringList, listMemberViews } from "./members";
 import { listProducts } from "./inventory";
 import type { OpsUser, ShiftSnapshot } from "./types";
+import { parseAttendanceId } from "./walkin";
 
 function retailMethod(method: unknown): string {
   const value = str(method).trim().toLowerCase();
@@ -124,6 +125,27 @@ export async function walkIn(user: OpsUser, delta: number, paymentMethod: unknow
       if (!rows[0]) throw new OpsError("There are no walk-ins to remove.");
       await t`UPDATE ops_attendance SET notes = ${VOID} WHERE id = ${rows[0].id}`;
     }
+    return { shift: await shiftSnapshot(t, s.id) };
+  });
+}
+
+export async function voidWalkIn(user: OpsUser, attendanceId: string) {
+  const id = parseAttendanceId(attendanceId);
+  if (!id) throw new OpsError("Walk-in not found.");
+  const sql = opsDb();
+  return sql.begin(async (tx) => {
+    const t = tx as unknown as Db;
+    const s = await lockCurrentShift(t, user);
+    const rows: any[] = await t`
+      UPDATE ops_attendance
+      SET notes = ${VOID}
+      WHERE id = ${id}::bigint
+        AND shift_id = ${s.id}
+        AND member_id = ${WALK_IN}
+        AND notes <> ${VOID}
+      RETURNING id
+    `;
+    if (!rows[0]) throw new OpsError("That walk-in was not found on your open shift.");
     return { shift: await shiftSnapshot(t, s.id) };
   });
 }

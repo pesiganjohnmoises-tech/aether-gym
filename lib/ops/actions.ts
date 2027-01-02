@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { login, logout, requireRole } from "./auth";
 import { isOpsError } from "./errors";
 import type { OpsUser, Role } from "./types";
-import { startShift, walkIn, sell, endShift, closeShiftByOwner, type SaleItem } from "./shifts";
+import { startShift, walkIn, voidWalkIn, sell, endShift, closeShiftByOwner, type SaleItem } from "./shifts";
 import { addMember, renewMember, updateMember, deleteMember } from "./members";
 import { editSale } from "./sales";
 import { saveExpense, saveStaffExpenseCategory, staffExpense } from "./expenses";
@@ -95,6 +95,14 @@ export async function walkInAction(fd: FormData): Promise<void> {
   await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
     await walkIn(user, delta, method);
     return delta > 0 ? "Walk-in recorded." : "Walk-in removed.";
+  });
+}
+
+export async function voidWalkInAction(fd: FormData): Promise<void> {
+  const id = f(fd, "id");
+  await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
+    await voidWalkIn(user, id);
+    return "Walk-in deleted.";
   });
 }
 

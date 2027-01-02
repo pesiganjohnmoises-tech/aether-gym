@@ -424,7 +424,12 @@ export async function shiftStats(sql: Db, shiftId: string): Promise<ShiftStats> 
     walkInPayments: walkIns
       .slice()
       .reverse()
-      .map((r) => ({ time: formatManilaTime(r.check_in_time), amount: num(r.fee), method: str(r.payment_method) || "Cash" })),
+      .map((r) => ({
+        id: str(r.id),
+        time: formatManilaTime(r.check_in_time),
+        amount: num(r.fee),
+        method: str(r.payment_method) || "Cash",
+      })),
     cashExpenses,
     totalSales,
     expectedCash: money(totalSales - cashExpenses),
