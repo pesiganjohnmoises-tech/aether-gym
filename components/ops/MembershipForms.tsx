@@ -94,6 +94,18 @@ export function AddMemberForm({
             {allowNone ? <option value="none">None (already paid)</option> : null}
           </select>
         </label>
+        <label className="ops-field">
+          <span className="ops-label">Voucher code (optional)</span>
+          <input
+            className="ops-input"
+            name="voucher"
+            maxLength={5}
+            placeholder="e.g. 7K2PQ"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
+        </label>
       </div>
       <p className="ops-form-note">
         Membership ends <b>{end ? shortDate(end) : "—"}</b>
@@ -168,6 +180,18 @@ export function RenewMemberForm({
           ))}
           {allowNone ? <option value="none">None (already paid)</option> : null}
         </select>
+      </label>
+      <label className="ops-field">
+        <span className="ops-label">Voucher code (optional)</span>
+        <input
+          className="ops-input"
+          name="voucher"
+          maxLength={5}
+          placeholder="e.g. 7K2PQ"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+        />
       </label>
       <div className="ops-field flex flex-col justify-end">
         <span className="ops-form-note mb-1">

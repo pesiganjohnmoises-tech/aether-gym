@@ -26,6 +26,7 @@ import {
 import type { MemberStatus, MemberView, OpsUser, Plan } from "./types";
 import { activeCoaching } from "./coaching";
 import { cleanupExpiredCandidates, EXPIRED_CLEANUP_DAYS } from "./members-cleanup";
+import { recordVoucherRedemption, resolveVoucher } from "./vouchers";
 
 export function cleanPhone(p: unknown): string {
   return str(p).replace(/[\s-]/g, "");
@@ -134,16 +135,28 @@ export async function checkMembership(query: string, user: OpsUser, sql: Db = op
   return members.map((m) => ({ ...m, coachingLeft: remaining[m.id] || 0 }));
 }
 
-function membershipPayment(user: OpsUser, req: any, plan: Plan): { method: string; amount: number } | null {
+async function membershipPayment(
+  t: Db,
+  user: OpsUser,
+  req: any,
+  plan: Plan,
+  kind: "membership_new" | "membership_renew",
+  today: string,
+) {
   const method = str(req.method);
-  if (method === "none" && user.role === "owner") return null;
+  const voucherCode = str(req.voucher);
+  if (method === "none" && user.role === "owner") {
+    if (voucherCode) throw new OpsError("Vouchers can only be used with Cash or GCash membership payments.");
+    return null;
+  }
   if (!MEMBER_PAY_METHODS.includes(method)) {
     throw new OpsError("Please choose the mode of payment (Cash or GCash).");
   }
   if (!(plan.price > 0)) {
     throw new OpsError(`The price for "${plan.name}" is not set yet. Ask the owner to set it in Settings.`);
   }
-  return { method, amount: plan.price };
+  const voucher = await resolveVoucher(t, voucherCode, { kind, originalAmount: plan.price, today });
+  return { method, amount: voucher ? voucher.finalAmount : plan.price, voucher };
 }
 
 async function planCoaching(
@@ -197,7 +210,7 @@ export async function addMember(user: OpsUser, req: any) {
     }
 
     const shiftId = await shiftIdFor(t, user);
-    const pay = membershipPayment(user, req, plan);
+    const pay = await membershipPayment(t, user, req, plan, "membership_new", today);
     const memberId = id_("MEM");
     const now = new Date();
     const mp = manilaParts(now);
@@ -210,7 +223,7 @@ export async function addMember(user: OpsUser, req: any) {
         ${now}, ${now}, ${start}, ${expiry})
     `;
     if (pay) {
-      await recordPayment(t, user, shiftId, {
+      const payment = await recordPayment(t, user, shiftId, {
         type: "MEMBERSHIP",
         memberId,
         memberName: name,
@@ -218,10 +231,21 @@ export async function addMember(user: OpsUser, req: any) {
         amount: pay.amount,
         method: pay.method,
         refId: memberId,
+        notes: pay.voucher ? `Voucher ${pay.voucher.code}` : "",
       });
+      if (pay.voucher) {
+        await recordVoucherRedemption(t, user, pay.voucher, {
+          kind: "membership_new",
+          referenceId: payment.id,
+          memberId,
+          memberName: name,
+          shiftId,
+        });
+      }
     }
     const credit = await planCoaching(t, user, shiftId, { id: memberId, name }, plan, pay);
     const payText = pay ? ` · paid ₱${money(pay.amount)} by ${pay.method}` : "";
+    const voucherText = pay?.voucher ? ` · voucher ${pay.voucher.code} (−₱${pay.voucher.discount})` : "";
     const coachText = credit ? ` · +${credit.sessionsTotal} coaching sessions` : "";
     await audit(
       t,
@@ -229,9 +253,14 @@ export async function addMember(user: OpsUser, req: any) {
       "MEMBER_ADDED",
       "Member",
       memberId,
-      `Added member ${name} (${plan.name}, until ${expiry})${payText}${coachText}`,
+      `Added member ${name} (${plan.name}, until ${expiry})${payText}${voucherText}${coachText}`,
     );
-    return { memberId, payment: pay, coachingAdded: credit ? credit.sessionsTotal : 0 };
+    return {
+      memberId,
+      payment: pay,
+      voucher: pay?.voucher ?? null,
+      coachingAdded: credit ? credit.sessionsTotal : 0,
+    };
   });
 }
 
@@ -253,7 +282,7 @@ export async function renewMember(user: OpsUser, req: any) {
     if (Math.abs(daysBetween(today, start)) > 400) throw new OpsError("The start date must be within a year of today.");
 
     const shiftId = await shiftIdFor(t, user);
-    const pay = membershipPayment(user, req, plan);
+    const pay = await membershipPayment(t, user, req, plan, "membership_renew", today);
     const expiry = expiryFor(start, plan.months);
     const before = {
       plan: str(m.plan_name),
@@ -269,7 +298,7 @@ export async function renewMember(user: OpsUser, req: any) {
       WHERE id = ${m.id}
     `;
     if (pay) {
-      await recordPayment(t, user, shiftId, {
+      const payment = await recordPayment(t, user, shiftId, {
         type: "MEMBERSHIP",
         memberId: String(m.id),
         memberName: str(m.name),
@@ -277,10 +306,21 @@ export async function renewMember(user: OpsUser, req: any) {
         amount: pay.amount,
         method: pay.method,
         refId: String(m.id),
+        notes: pay.voucher ? `Voucher ${pay.voucher.code}` : "",
       });
+      if (pay.voucher) {
+        await recordVoucherRedemption(t, user, pay.voucher, {
+          kind: "membership_renew",
+          referenceId: payment.id,
+          memberId: String(m.id),
+          memberName: str(m.name),
+          shiftId,
+        });
+      }
     }
     const credit = await planCoaching(t, user, shiftId, { id: String(m.id), name: str(m.name) }, plan, pay);
     const payText = pay ? ` · paid ₱${money(pay.amount)} by ${pay.method}` : "";
+    const voucherText = pay?.voucher ? ` · voucher ${pay.voucher.code} (−₱${pay.voucher.discount})` : "";
     const coachText = credit ? ` · +${credit.sessionsTotal} coaching sessions` : "";
     await audit(
       t,
@@ -288,11 +328,16 @@ export async function renewMember(user: OpsUser, req: any) {
       "MEMBER_RENEWED",
       "Member",
       String(m.id),
-      `Renewed ${str(m.name)}: ${plan.name}, ${start} to ${expiry}${payText}${coachText}`,
+      `Renewed ${str(m.name)}: ${plan.name}, ${start} to ${expiry}${payText}${voucherText}${coachText}`,
       { before },
       "Renewal",
     );
-    return { memberId: String(m.id), payment: pay, coachingAdded: credit ? credit.sessionsTotal : 0 };
+    return {
+      memberId: String(m.id),
+      payment: pay,
+      voucher: pay?.voucher ?? null,
+      coachingAdded: credit ? credit.sessionsTotal : 0,
+    };
   });
 }
 

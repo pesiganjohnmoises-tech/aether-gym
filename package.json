@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts tests/v2-home.test.mts tests/ops-dates.test.mts tests/ops-password.test.mts tests/ops-cart.test.mts tests/ops-walkin.test.mts tests/ops-desk-ui.test.mts tests/ops-member-cleanup.test.mts tests/ops-treasury.test.mts",
+    "test": "node --test tests/content.test.mts tests/structured-data.test.mts tests/links.test.mts tests/v2-home.test.mts tests/ops-dates.test.mts tests/ops-password.test.mts tests/ops-cart.test.mts tests/ops-walkin.test.mts tests/ops-desk-ui.test.mts tests/ops-member-cleanup.test.mts tests/ops-treasury.test.mts tests/ops-vouchers.test.mts",
     "db:migrate": "node scripts/migrate.mjs",
     "db:import": "node --env-file=.env.local scripts/import-sheets.mjs",
     "ops:bootstrap": "node --env-file=.env.local scripts/bootstrap-owner.mjs",

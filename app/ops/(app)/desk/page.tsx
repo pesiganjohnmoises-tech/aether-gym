@@ -203,6 +203,18 @@ export default async function DeskPage({ searchParams }: OpsPageProps) {
                 GCash
               </label>
             </fieldset>
+            <label className="ops-field mt-2">
+              <span className="ops-label">Voucher code (optional)</span>
+              <input
+                className="ops-input"
+                name="voucher"
+                maxLength={5}
+                placeholder="e.g. 7K2PQ"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+            </label>
             <SubmitButton className="ops-btn ops-btn-primary ops-btn-block mt-3" pendingText="Adding walk-in…">
               +1 Walk-in
             </SubmitButton>

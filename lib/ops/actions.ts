@@ -22,6 +22,7 @@ import {
 import { saveStaff } from "./staff";
 import { saveSettings } from "./core";
 import { saveTreasurySettings, saveTreasuryAdjustment, voidTreasuryAdjustment } from "./treasury";
+import { createVouchers, setVoucherActive } from "./vouchers";
 
 function f(fd: FormData, name: string): string {
   const v = fd.get(name);
@@ -94,9 +95,12 @@ export async function startShiftAction(fd: FormData): Promise<void> {
 
 export async function walkInAction(fd: FormData): Promise<void> {
   const method = f(fd, "method") || "Cash";
+  const voucher = f(fd, "voucher");
   await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
-    await walkIn(user, method);
-    return "Walk-in recorded.";
+    const res = await walkIn(user, method, voucher);
+    return res.voucher
+      ? `Walk-in recorded. Voucher ${res.voucher.code}: −₱${res.voucher.discount} (paid ₱${res.voucher.finalAmount}).`
+      : "Walk-in recorded.";
   });
 }
 
@@ -142,10 +146,14 @@ export async function addMemberAction(fd: FormData): Promise<void> {
     plan: f(fd, "plan"),
     startDate: f(fd, "startDate"),
     method: f(fd, "method"),
+    voucher: f(fd, "voucher"),
   };
   await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
     const res = await addMember(user, req);
-    return `Added ${req.name}${res.coachingAdded ? ` · +${res.coachingAdded} coaching sessions` : ""}.`;
+    const voucher = res.voucher
+      ? ` · Voucher ${res.voucher.code}: −₱${res.voucher.discount} (paid ₱${res.voucher.finalAmount})`
+      : "";
+    return `Added ${req.name}${voucher}${res.coachingAdded ? ` · +${res.coachingAdded} coaching sessions` : ""}.`;
   });
 }
 
@@ -155,10 +163,14 @@ export async function renewMemberAction(fd: FormData): Promise<void> {
     plan: f(fd, "plan"),
     startDate: f(fd, "startDate"),
     method: f(fd, "method"),
+    voucher: f(fd, "voucher"),
   };
   await runAction(fd, "/ops/desk", ["owner", "attendant"], async (user) => {
     const res = await renewMember(user, req);
-    return `Renewed${res.coachingAdded ? ` · +${res.coachingAdded} coaching sessions` : ""}.`;
+    const voucher = res.voucher
+      ? ` · Voucher ${res.voucher.code}: −₱${res.voucher.discount} (paid ₱${res.voucher.finalAmount})`
+      : "";
+    return `Renewed${voucher}${res.coachingAdded ? ` · +${res.coachingAdded} coaching sessions` : ""}.`;
   });
 }
 
@@ -305,6 +317,32 @@ export async function closeShiftByOwnerAction(fd: FormData): Promise<void> {
   await runAction(fd, "/ops/shifts", ["owner"], async (user) => {
     await closeShiftByOwner(user, req);
     return "Shift closed.";
+  });
+}
+
+export async function generateVouchersAction(fd: FormData): Promise<void> {
+  const req = {
+    discountType: f(fd, "discountType"),
+    discountValue: f(fd, "discountValue"),
+    appliesWalkin: f(fd, "appliesWalkin"),
+    appliesMembership: f(fd, "appliesMembership"),
+    validFrom: f(fd, "validFrom"),
+    validUntil: f(fd, "validUntil"),
+    maxUses: f(fd, "maxUses"),
+    quantity: f(fd, "quantity"),
+    notes: f(fd, "notes"),
+  };
+  await runAction(fd, "/ops/vouchers", ["owner"], async (user) => {
+    const res = await createVouchers(user, req);
+    return `Generated ${res.created.length} voucher code${res.created.length === 1 ? "" : "s"}.`;
+  });
+}
+
+export async function setVoucherActiveAction(fd: FormData): Promise<void> {
+  const req = { id: f(fd, "id"), active: f(fd, "active") };
+  await runAction(fd, "/ops/vouchers", ["owner"], async (user) => {
+    const res = await setVoucherActive(user, req);
+    return `${res.active ? "Enabled" : "Disabled"} voucher ${res.code}.`;
   });
 }
 

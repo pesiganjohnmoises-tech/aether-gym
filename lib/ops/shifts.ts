@@ -36,6 +36,7 @@ import { memberCounts, expiringList, listMemberViews, upcomingExpiringMembers } 
 import { listProducts } from "./inventory";
 import type { OpsUser, ShiftSnapshot, ShiftStats } from "./types";
 import { parseAttendanceId } from "./walkin";
+import { recordVoucherRedemption, resolveVoucher, voidWalkInRedemption } from "./vouchers";
 
 function retailMethod(method: unknown): string {
   const value = str(method).trim().toLowerCase();
@@ -115,20 +116,38 @@ export async function getDeskMembersData() {
   };
 }
 
-export async function walkIn(user: OpsUser, paymentMethod: unknown) {
+export async function walkIn(user: OpsUser, paymentMethod: unknown, voucherCode?: unknown) {
   const method = retailMethod(paymentMethod);
   const sql = opsDb();
   return sql.begin(async (tx) => {
     const t = tx as unknown as Db;
     const s = await lockCurrentShift(t, user);
     const cfg = await getConfig(t);
+    const originalFee = money(cfg.walkInFee);
+    const voucher = await resolveVoucher(t, voucherCode, { kind: "walkin", originalAmount: originalFee });
+    const finalFee = voucher ? voucher.finalAmount : originalFee;
     const now = new Date();
     const mp = manilaParts(now);
-    await t`
-      INSERT INTO ops_attendance (date, member_id, member_name, check_in_time, staff_id, shift_id, fee, payment_method)
-      VALUES (${mp.date}, ${WALK_IN}, 'Walk-in', ${now}, ${user.id}, ${s.id}, ${money(cfg.walkInFee)}, ${method})
+    const rows: any[] = await t`
+      INSERT INTO ops_attendance (date, member_id, member_name, check_in_time, staff_id, shift_id, fee, payment_method, notes)
+      VALUES (${mp.date}, ${WALK_IN}, 'Walk-in', ${now}, ${user.id}, ${s.id}, ${finalFee}, ${method},
+        ${voucher ? `Voucher ${voucher.code}` : ""})
+      RETURNING id
     `;
-    return { shift: await shiftSnapshot(t, s.id) };
+    if (voucher) {
+      await recordVoucherRedemption(t, user, voucher, {
+        kind: "walkin",
+        referenceId: str(rows[0].id),
+        memberName: "Walk-in",
+        shiftId: s.id,
+      });
+    }
+    return {
+      shift: await shiftSnapshot(t, s.id),
+      voucher: voucher
+        ? { code: voucher.code, discount: voucher.discount, finalAmount: voucher.finalAmount }
+        : null,
+    };
   });
 }
 
@@ -149,6 +168,7 @@ export async function voidWalkIn(user: OpsUser, attendanceId: string) {
       RETURNING id
     `;
     if (!rows[0]) throw new OpsError("That walk-in was not found on your open shift.");
+    await voidWalkInRedemption(t, user, str(rows[0].id), "Walk-in deleted");
     return { shift: await shiftSnapshot(t, s.id) };
   });
 }

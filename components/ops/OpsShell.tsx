@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { id: "coach", href: "/ops/coach", label: "Coach", roles: ["coach"] },
   { id: "members", href: "/ops/members", label: "Members", roles: ["owner"] },
   { id: "sales", href: "/ops/sales", label: "Sales", roles: ["owner"] },
+  { id: "vouchers", href: "/ops/vouchers", label: "Vouchers", roles: ["owner"] },
   { id: "coaching", href: "/ops/coaching", label: "Coaching", roles: ["owner"] },
   { id: "sessions", href: "/ops/sessions", label: "Sessions", roles: ["owner"] },
   { id: "inventory", href: "/ops/inventory", label: "Inventory", roles: ["owner"] },
@@ -36,7 +37,9 @@ const NAV_GROUPS: NavGroup[] = [
   },
   {
     title: "Members & sales",
-    items: NAV.filter((n) => ["members", "sales", "coaching", "sessions", "inventory", "expenses"].includes(n.id)),
+    items: NAV.filter((n) =>
+      ["members", "sales", "vouchers", "coaching", "sessions", "inventory", "expenses"].includes(n.id),
+    ),
   },
   {
     title: "Operations",
@@ -98,6 +101,13 @@ function Icon({ name }: { name: string }) {
         <svg {...common}>
           <path d="M20.6 13.4L11 3.8H4v7l9.6 9.6a1.5 1.5 0 002.1 0l3.9-3.9a1.5 1.5 0 000-2.1z" />
           <circle cx="7.5" cy="7.5" r="1" />
+        </svg>
+      );
+    case "vouchers":
+      return (
+        <svg {...common}>
+          <path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V6H4v2z" />
+          <path d="M9 6v12" strokeDasharray="2 2" />
         </svg>
       );
     case "coaching":
